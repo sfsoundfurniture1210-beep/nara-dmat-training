@@ -1,0 +1,3908 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>奈良県DMAT調整本部 実働訓練予習シミュレーター（Ver3準拠）</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-sub: #f8fafc;
+    --text: #0f172a;
+    --text-sub: #475569;
+    --text-muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --navy: #0f172a;
+    --navy-mid: #1e293b;
+    --dmat-red: #dc2626;
+    --dmat-red-dark: #991b1b;
+    --dmat-red-soft: #fef2f2;
+    --ok: #15803d;
+    --ok-soft: #f0fdf4;
+    --ok-border: #86efac;
+    --ng: #b91c1c;
+    --ng-soft: #fef2f2;
+    --ng-border: #fca5a5;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --warn-border: #fcd34d;
+    --info: #1d4ed8;
+    --info-soft: #eff6ff;
+    --info-border: #93c5fd;
+    /* Ver3 Team Theme Colors */
+    --t1: #B71C1C; --t1-soft: #FFF5F5; --t1-mid: #FECACA;
+    --t2: #00695C; --t2-soft: #F0FAF8; --t2-mid: #B2DFDB;
+    --t3: #1565C0; --t3-soft: #F0F6FF; --t3-mid: #BBDEFB;
+    --t4: #D84315; --t4-soft: #FFF6F0; --t4-mid: #FFCCBC;
+    --t5: #4A148C; --t5-soft: #F7F2FC; --t5-mid: #E1BEE7;
+    --t6: #2E7D32; --t6-soft: #F2FAF2; --t6-mid: #C8E6C9;
+    --t7: #AD1457; --t7-soft: #FDF2F7; --t7-mid: #F8BBD0;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+    --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.13);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    font-size: 16px;
+    min-height: 100vh;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  /* Top Global Header */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--navy);
+    color: #fff;
+    border-bottom: 3px solid var(--dmat-red);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  }
+  .header-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    cursor: pointer;
+  }
+  .dmat-emblem {
+    background: var(--dmat-red);
+    color: #fff;
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1.5px solid rgba(255,255,255,0.85);
+    flex-shrink: 0;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .brand-text {
+    min-width: 0;
+  }
+  .brand-title {
+    font-size: 15px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: #cbd5e1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .hdr-btn {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 7px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .hdr-btn:hover { background: rgba(255,255,255,0.22); }
+  .hdr-btn:active { transform: translateY(1px); }
+  .hdr-btn.home-btn {
+    background: var(--dmat-red);
+    border-color: #f87171;
+  }
+  .hdr-btn.home-btn:hover { background: #b91c1c; }
+
+  /* Main Container */
+  .container {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 18px 16px 56px;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.2s ease-out; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Hero Banner on Home */
+  .hero-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 70%, #334155 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .pill-ver {
+    background: #dc2626;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .pill-offline {
+    background: rgba(255,255,255,0.14);
+    color: #e2e8f0;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  .pill-restricted {
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .hero-title {
+    margin: 0 0 6px;
+    font-size: 21px;
+    font-weight: 900;
+    line-height: 1.3;
+  }
+  .hero-desc {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    color: #cbd5e1;
+    line-height: 1.5;
+  }
+
+  /* Stats Strip */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+  .stat-item {
+    text-align: center;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: #cbd5e1;
+    display: block;
+  }
+  .stat-val {
+    font-size: 17px;
+    font-weight: 900;
+    color: #fff;
+  }
+
+  /* Mode Selection Grid */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .mode-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.18s, transform 0.15s, box-shadow 0.18s;
+  }
+  .mode-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .mode-card.mode-a { border-top: 6px solid #1565C0; }
+  .mode-card.mode-a:hover { border-color: #1565C0; }
+  .mode-card.mode-b { border-top: 6px solid #D84315; }
+  .mode-card.mode-b:hover { border-color: #D84315; }
+
+  .mode-tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .mode-a .mode-tag { background: #dbeafe; color: #1e40af; }
+  .mode-b .mode-tag { background: #ffedd5; color: #9a3412; }
+
+  .mode-title {
+    margin: 0 0 8px;
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--text);
+  }
+  .mode-desc {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: var(--text-sub);
+    flex: 1;
+  }
+  .mode-points {
+    margin: 0 0 16px;
+    padding: 10px 12px 10px 28px;
+    background: var(--surface-sub);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-light);
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+  .mode-points li { margin-bottom: 4px; }
+  .mode-points li:last-child { margin-bottom: 0; }
+
+  .primary-btn {
+    width: 100%;
+    padding: 13px 18px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: filter 0.15s, transform 0.1s;
+  }
+  .primary-btn:hover { filter: brightness(1.07); }
+  .primary-btn:active { transform: translateY(1px); }
+  .btn-blue { background: #1565C0; }
+  .btn-orange { background: #D84315; }
+  .btn-navy { background: var(--navy); }
+  .btn-red { background: var(--dmat-red); }
+  .btn-green { background: var(--ok); }
+
+  .secondary-btn {
+    padding: 10px 16px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .secondary-btn:hover {
+    background: var(--surface-sub);
+    border-color: #94a3b8;
+  }
+
+  /* Quick Rule Highlight Card on Home */
+  .nara-rules-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--dmat-red);
+    border-radius: var(--radius);
+    padding: 15px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  .nara-rules-banner h3 {
+    margin: 0 0 4px;
+    font-size: 15.5px;
+    font-weight: 800;
+  }
+  .nara-rules-banner p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+
+  /* Section Headers */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .sec-head h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 900;
+  }
+  .sec-head p {
+    margin: 3px 0 0;
+    font-size: 13.5px;
+    color: var(--text-sub);
+  }
+
+  /* Mode A Team Selection Grid */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .team-card {
+    background: var(--surface);
+    border: 2px solid var(--border-light);
+    border-top: 6px solid var(--team-color, #1e293b);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 0.14s, box-shadow 0.14s, border-color 0.14s;
+    text-align: left;
+  }
+  .team-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--team-color, #1e293b);
+  }
+  .tc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tc-num {
+    background: var(--team-color);
+    color: #fff;
+    font-weight: 900;
+    font-size: 12.5px;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+  .tc-status {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: var(--text-muted);
+  }
+  .tc-status.cleared {
+    background: var(--ok-soft);
+    color: var(--ok);
+    border: 1px solid var(--ok-border);
+  }
+  .tc-name {
+    font-size: 17.5px;
+    font-weight: 900;
+    color: var(--text);
+    margin: 0;
+  }
+  .tc-cp {
+    font-size: 12px;
+    color: var(--text-sub);
+    background: var(--surface-sub);
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-light);
+  }
+  .tc-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .tc-kw {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--team-soft, #f8fafc);
+    color: var(--team-color, #334155);
+    border: 1px solid var(--team-mid, #cbd5e1);
+  }
+  .tc-footer {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--team-color);
+  }
+
+  /* Special Cross-Team Drill Banner in Mode A */
+  .special-drill-card {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  .special-drill-card h3 {
+    margin: 0 0 4px;
+    font-size: 16.5px;
+    font-weight: 900;
+  }
+  .special-drill-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+
+  /* Quiz / Simulation Play Area (Mode A) */
+  .sim-topbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 5px solid var(--active-team-color, #1565C0);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .sim-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .sim-team-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 900;
+    font-size: 15px;
+    color: var(--active-team-color, #1565C0);
+  }
+  .sim-progress-label {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text-sub);
+  }
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--active-team-color, #1565C0);
+    transition: width 0.25s ease;
+  }
+  .phase-stepper {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .phase-pill {
+    flex: 1;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 6px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+  }
+  .phase-pill.current {
+    background: var(--active-team-soft, #eff6ff);
+    color: var(--active-team-color, #1d4ed8);
+    border-color: var(--active-team-color, #1d4ed8);
+  }
+
+  .inject-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .inject-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .time-chip {
+    background: #0f172a;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .cat-chip {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+  .inject-box {
+    background: #f8fafc;
+    border-left: 4px solid var(--active-team-color, #1565C0);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .inject-box .inject-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    letter-spacing: 0.04em;
+  }
+  .question-prompt {
+    font-size: 16.5px;
+    font-weight: 900;
+    margin: 0 0 14px;
+    color: var(--text);
+  }
+
+  .choices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .choice-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    font-size: 14.5px;
+    line-height: 1.48;
+    color: var(--text);
+    transition: border-color 0.14s, background 0.14s, transform 0.08s;
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--active-team-color, #1565C0);
+    background: #f8fafc;
+  }
+  .choice-btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .choice-btn:disabled {
+    cursor: default;
+  }
+  .choice-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    font-weight: 900;
+    font-size: 13.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .choice-btn.is-correct {
+    background: var(--ok-soft);
+    border-color: var(--ok);
+  }
+  .choice-btn.is-correct .choice-letter {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: #fff;
+  }
+  .choice-btn.is-wrong {
+    background: var(--ng-soft);
+    border-color: var(--ng);
+  }
+  .choice-btn.is-wrong .choice-letter {
+    background: var(--ng);
+    border-color: var(--ng);
+    color: #fff;
+  }
+  .choice-btn.is-dimmed {
+    opacity: 0.62;
+  }
+
+  /* Explanation / Feedback Panel */
+  .feedback-panel {
+    display: none;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-lg);
+    margin-top: 14px;
+  }
+  .feedback-panel.visible {
+    display: block;
+    animation: fadeIn 0.2s ease-out;
+  }
+  .feedback-panel.fb-ok { border-color: var(--ok); background: #fafffe; }
+  .feedback-panel.fb-partial { border-color: var(--warn); background: #fffdf7; }
+  .feedback-panel.fb-ng { border-color: var(--ng); background: #fffafa; }
+
+  .fb-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .fb-verdict {
+    font-size: 18px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fb-ok .fb-verdict { color: var(--ok); }
+  .fb-partial .fb-verdict { color: var(--warn); }
+  .fb-ng .fb-verdict { color: var(--ng); }
+
+  .ver3-ref-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #1d4ed8;
+    border-radius: 6px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: #1e3a8a;
+    font-weight: 700;
+  }
+  .fb-exp-text {
+    font-size: 14.5px;
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+  .fb-tip-box {
+    background: #fefce8;
+    border: 1px solid #fde047;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #713f12;
+    margin-bottom: 14px;
+  }
+
+  /* Mode B: Chrono Triage & Pass Training */
+  .chrono-brief-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 6px solid #D84315;
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .urgency-legend {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+  .urg-legend-item {
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .urg-high { background: #fef2f2; border: 1.5px solid #fca5a5; color: #7f1d1d; }
+  .urg-mid { background: #fffbeb; border: 1.5px solid #fcd34d; color: #78350f; }
+  .urg-low { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; }
+  .urg-legend-item strong { display: block; font-size: 14px; margin-bottom: 3px; }
+
+  .course-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* Mode B HUD */
+  .chrono-hud {
+    background: var(--navy);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .hud-metrics {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .hud-metric {
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  .hud-metric strong {
+    font-size: 17px;
+    color: #fff;
+    margin-left: 4px;
+  }
+  .combo-pill {
+    background: #f59e0b;
+    color: #111827;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .timer-bar-wrap {
+    width: 100%;
+    height: 9px;
+    background: rgba(255,255,255,0.16);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .timer-bar-fill {
+    height: 100%;
+    background: #22c55e;
+    transition: width 0.12s linear, background-color 0.25s;
+  }
+  .timer-bar-fill.warn { background: #f59e0b; }
+  .timer-bar-fill.danger { background: #ef4444; }
+
+  /* Incoming Memo Slip */
+  .memo-slip {
+    background: #fffef7;
+    border: 2px solid #cbd5e1;
+    border-left: 7px solid #D84315;
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .memo-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px dashed #cbd5e1;
+    font-size: 13px;
+    font-weight: 800;
+    color: #475569;
+  }
+  .memo-sender {
+    background: #ffedd5;
+    color: #9a3412;
+    padding: 2px 9px;
+    border-radius: 5px;
+  }
+  .memo-body {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.6;
+  }
+
+  .triage-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .triage-step-label {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--text);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .team-select-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .triage-team-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-left: 5px solid var(--t-col, #334155);
+    border-radius: 8px;
+    padding: 9px 10px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+    transition: all 0.12s;
+    min-height: 48px;
+  }
+  .triage-team-btn small {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+  .triage-team-btn:hover:not(:disabled) {
+    border-color: var(--t-col);
+    background: #f8fafc;
+  }
+  .triage-team-btn.selected {
+    background: var(--t-soft, #eff6ff);
+    border-color: var(--t-col, #1d4ed8);
+    box-shadow: 0 0 0 2px rgba(15,23,42,0.08);
+  }
+  .triage-team-btn.ans-correct {
+    background: var(--ok-soft) !important;
+    border-color: var(--ok) !important;
+  }
+  .triage-team-btn.ans-wrong {
+    background: var(--ng-soft) !important;
+    border-color: var(--ng) !important;
+  }
+
+  .urg-select-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .triage-urg-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--text);
+    transition: all 0.12s;
+    min-height: 50px;
+  }
+  .triage-urg-btn small {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+  .triage-urg-btn.u-high.selected { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+  .triage-urg-btn.u-mid.selected { background: #fffbeb; border-color: #d97706; color: #92400e; }
+  .triage-urg-btn.u-low.selected { background: #eff6ff; border-color: #2563eb; color: #1e40af; }
+  .triage-urg-btn.ans-correct {
+    background: var(--ok-soft) !important;
+    border-color: var(--ok) !important;
+    color: var(--ok) !important;
+  }
+  .triage-urg-btn.ans-wrong {
+    background: var(--ng-soft) !important;
+    border-color: var(--ng) !important;
+    color: var(--ng) !important;
+  }
+
+  /* Results & Weak-Point Summary Screen */
+  .result-hero {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-top: 7px solid var(--navy);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+    text-align: center;
+  }
+  .rank-badge {
+    display: inline-block;
+    font-size: 13.5px;
+    font-weight: 900;
+    padding: 4px 14px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .rank-S { background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b; }
+  .rank-A { background: #dcfce7; color: #166534; border: 1.5px solid #22c55e; }
+  .rank-B { background: #dbeafe; color: #1e40af; border: 1.5px solid #60a5fa; }
+  .rank-C { background: #fee2e2; color: #991b1b; border: 1.5px solid #f87171; }
+
+  .score-big {
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--navy);
+    line-height: 1.15;
+    margin: 4px 0 8px;
+  }
+  .score-big span {
+    font-size: 18px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .breakdown-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+    text-align: left;
+  }
+  .bd-card {
+    background: var(--surface-sub);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+  .bd-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+  .bd-val {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--text);
+    margin-top: 2px;
+  }
+
+  .weak-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .weak-section h3 {
+    margin: 0 0 12px;
+    font-size: 17.5px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .weak-tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+  .weak-chip {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .review-item {
+    border: 1px solid var(--border-light);
+    border-left: 4px solid var(--ng);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: #fffafa;
+  }
+  .review-item.rev-ok {
+    border-left-color: var(--ok);
+    background: var(--surface-sub);
+  }
+  .rev-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .rev-q {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .rev-ans {
+    font-size: 13px;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+  }
+  .rev-tip {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e3a8a;
+    background: #eff6ff;
+    padding: 7px 10px;
+    border-radius: 6px;
+  }
+
+  .result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 16px;
+  }
+
+  /* Modal (Nara Rules Quick Cheat Sheet) */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    background: rgba(15, 23, 42, 0.65);
+    padding: 16px;
+    overflow-y: auto;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    max-width: 880px;
+    width: 100%;
+    margin: 20px auto;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .modal-header {
+    background: var(--navy);
+    color: #fff;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .modal-header h3 {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 900;
+  }
+  .modal-close {
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .modal-body {
+    padding: 18px;
+    max-height: 78vh;
+    overflow-y: auto;
+  }
+  .rule-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .rule-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    background: var(--surface-sub);
+    font-size: 13.2px;
+  }
+  .rule-box h4 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--dmat-red-dark);
+    border-bottom: 1px solid var(--border-light);
+    padding-bottom: 4px;
+  }
+  .rule-box ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .rule-box li { margin-bottom: 4px; }
+
+  /* Responsive Adjustments */
+  @media (max-width: 768px) {
+    .mode-grid,
+    .rule-grid,
+    .course-btn-row {
+      grid-template-columns: 1fr;
+    }
+    .stats-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .team-select-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .urgency-legend {
+      grid-template-columns: 1fr;
+    }
+    .hero-title {
+      font-size: 18px;
+    }
+    .brand-sub {
+      display: none;
+    }
+  }
+  @media (max-width: 440px) {
+    .container { padding: 12px 10px 44px; }
+    .inject-card, .triage-panel, .mode-card { padding: 14px; }
+    .triage-urg-btn { font-size: 13px; padding: 8px 4px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand-wrap" id="brandHomeLink" role="button" tabindex="0" aria-label="トップ画面へ戻る">
+      <div class="dmat-emblem">NARA<br>DMAT</div>
+      <div class="brand-text">
+        <div class="brand-title">奈良県DMAT調整本部 実働訓練シミュレーター</div>
+        <div class="brand-sub">Ver3 アクションカード・現状分析と課題シート・付属管理シート完全準拠</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="hdr-btn" id="openRulesModalBtn">奈良県固有ルール早見表</button>
+      <button type="button" class="hdr-btn home-btn" id="topNavHomeBtn" style="display:none;">トップへ戻る</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ==================== SCREEN 1: HOME ==================== -->
+  <section class="screen active" id="screen-home">
+    <div class="hero-card">
+      <div class="hero-badge-row">
+        <span class="pill-ver">Ver3 最新版準拠</span>
+        <span class="pill-offline">オフライン単一HTML動作</span>
+        <span class="pill-restricted">実働訓練・研修予習用（一般公開版）</span>
+      </div>
+      <h1 class="hero-title">令和8年度 奈良ロジスティクス研修・実働訓練 予習ゲーム</h1>
+      <p class="hero-desc">
+        奈良県DMAT調整本部の全7班アクションカード・現状分析と課題シート・付属管理シート（全7枚）に基づき、発災直後の立ち上げから業務運営、パス回し、体制移行までの判断力を実践形式で鍛えます。
+      </p>
+      <div class="stats-strip">
+        <div class="stat-item">
+          <span class="stat-label">モードA 制覇班数</span>
+          <span class="stat-val" id="statClearedTeams">0 / 7 班</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">モードA 最高平均正答率</span>
+          <span class="stat-val" id="statModeAAvg">--%</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">モードB ハイスコア</span>
+          <span class="stat-val" id="statModeBBest">0 pt</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">モードB 最高ランク</span>
+          <span class="stat-val" id="statModeBRank">-</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mode-grid">
+      <!-- Mode A Card -->
+      <div class="mode-card mode-a">
+        <span class="mode-tag">モードA｜全7班 × 各7問（計49問）</span>
+        <h2 class="mode-title">班別・状況付与シミュレーション</h2>
+        <p class="mode-desc">
+          全7班から自分の担当班を選び、「初動立ち上げ ➡ 業務運営・調整 ➡ 体制移行・撤収」の時系列シナリオを4択でさばきます。
+        </p>
+        <ul class="mode-points">
+          <li>保健所管轄3活拠・県内10拠点病院同格・EMIS一元化など奈良県ルールを網羅</li>
+          <li>1問ごとに「Ver3アクションカードの該当項目・根拠」を即座に解説</li>
+          <li>終了後にフェーズ別成績と弱点（復習ポイント）を自動集計</li>
+        </ul>
+        <button type="button" class="primary-btn btn-blue" id="goModeABtn">
+          モードA：担当班を選んで開始 ▶
+        </button>
+      </div>
+
+      <!-- Mode B Card -->
+      <div class="mode-card mode-b">
+        <span class="mode-tag">モードB｜タイムアタック（全24件プール）</span>
+        <h2 class="mode-title">クロノロ仕分け・パス回しトレーニング</h2>
+        <p class="mode-desc">
+          調整本部に次々届く電話・EMIS・リエゾンからの情報／要請メモを見て、「適切な担当班（パス回し先）」と「緊急度」を瞬時に判断します。
+        </p>
+        <ul class="mode-points">
+          <li>「全7班のどこへ回すか」＋「緊急度（高・中・低）」の2軸ジャッジ</li>
+          <li>回答確定でタイマーが一時停止するため、根拠解説も落ち着いて確認可能</li>
+          <li>素早い連続正解でスピード＆コンボボーナス加算！</li>
+        </ul>
+        <button type="button" class="primary-btn btn-orange" id="goModeBBtn">
+          モードB：タイムアタックへ進む ▶
+        </button>
+      </div>
+    </div>
+
+    <div class="nara-rules-banner">
+      <div>
+        <h3>訓練前に押さえるべき「奈良県固有運用ルール（Ver3）」</h3>
+        <p>保健所管轄ベース・同格10拠点病院・医療搬送拠点(SCU)表記・国道168/169/309空路切替・受水槽配管確認・協定燃料/酸素要請などを一覧で確認できます。</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="secondary-btn" id="openRulesBannerBtn">要点早見表を開く</button>
+        <button type="button" class="secondary-btn" id="resetProgressBtn" style="color:#b91c1c;">学習履歴リセット</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: MODE A TEAM SELECT ==================== -->
+  <section class="screen" id="screen-modeA-select">
+    <div class="sec-head">
+      <div>
+        <h2>モードA：担当班を選択してください（全7班）</h2>
+        <p>各班7問（初動立ち上げ ➡ 業務運営・調整 ➡ 体制移行・撤収）。Ver3アクションカードのカラーに対応しています。</p>
+      </div>
+      <button type="button" class="secondary-btn" id="backHomeFromSelectBtn">← トップ画面へ</button>
+    </div>
+
+    <div class="team-grid" id="teamCardsContainer"></div>
+
+    <div class="special-drill-card">
+      <div>
+        <h3>全班横断・奈良県固有ルール総点検ドリル（厳選10問ランダム）</h3>
+        <p>7班すべての設問プール（全49問）から、奈良県特有の重要運用ルール問題を10問ランダム抽出して腕試しします。</p>
+      </div>
+      <button type="button" class="primary-btn btn-red" id="startCrossDrillBtn" style="width:auto; padding:11px 20px;">
+        全班横断10問に挑戦 ▶
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: MODE A PLAY ==================== -->
+  <section class="screen" id="screen-modeA-play">
+    <div class="sim-topbar" id="modeATopbar">
+      <div class="sim-meta-row">
+        <div class="sim-team-badge" id="modeATeamTitle">【①】本部長・本部長補佐</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="sim-progress-label" id="modeAProgressText">第 1 / 7 問</span>
+          <button type="button" class="secondary-btn" id="quitModeABtn" style="padding:5px 10px; font-size:12px;">班選択へ戻る</button>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="modeAProgressBar" style="width:14%;"></div>
+      </div>
+      <div class="phase-stepper" id="modeAPhaseStepper">
+        <div class="phase-pill" data-phase="初動立ち上げ">【1】初動立ち上げ</div>
+        <div class="phase-pill" data-phase="業務運営・調整">【2】業務運営・調整</div>
+        <div class="phase-pill" data-phase="体制移行・撤収">【3】体制移行・撤収</div>
+      </div>
+    </div>
+
+    <div class="inject-card">
+      <div class="inject-header">
+        <span class="time-chip" id="modeATimeChip">発災後 15分</span>
+        <span class="cat-chip" id="modeACatChip">本部立ち上げ</span>
+      </div>
+      <div class="inject-box" id="modeASituationBox">
+        <span class="inject-label">■ 状況付与（コントローラーからの付与情報）</span>
+        <div id="modeASituationText"></div>
+      </div>
+      <h3 class="question-prompt" id="modeAQuestionText"></h3>
+      <div class="choices-list" id="modeAChoicesContainer"></div>
+    </div>
+
+    <div class="feedback-panel" id="modeAFeedbackPanel">
+      <div class="fb-banner">
+        <div class="fb-verdict" id="modeAVerdictText"></div>
+      </div>
+      <div class="ver3-ref-box" id="modeARefText"></div>
+      <div class="fb-exp-text" id="modeAExpText"></div>
+      <div class="fb-tip-box" id="modeATipText"></div>
+      <button type="button" class="primary-btn btn-navy" id="modeANextBtn">次の状況付与へ進む ▶</button>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 4: MODE B BRIEFING ==================== -->
+  <section class="screen" id="screen-modeB-intro">
+    <div class="sec-head">
+      <div>
+        <h2>モードB：クロノロ仕分け・パス回しトレーニング</h2>
+        <p>本部に飛び込む情報・要請メモを見て、「担当班（全7班）」と「緊急度（高・中・低）」を素早く正確に仕分けます。</p>
+      </div>
+      <button type="button" class="secondary-btn" id="backHomeFromModeBBtn">← トップ画面へ</button>
+    </div>
+
+    <div class="chrono-brief-card">
+      <h3 style="margin:0 0 8px; font-size:17.5px; font-weight:900;">仕分けルールと緊急度の判定基準</h3>
+      <p style="margin:0; font-size:14px; color:var(--text-sub);">
+        1件ごとに<strong>①パス回し先の担当班（70点）</strong>と<strong>②緊急度（30点）</strong>を選択して「仕分け確定！」を押してください。両方正解かつ25秒以内の素早い判断で<strong>スピードボーナス（最大+30点）＆連続コンボボーナス</strong>が加算されます（※回答確定後はタイマーが停止し、Ver3アクションカードの根拠をじっくり読めます）。
+      </p>
+
+      <div class="urgency-legend">
+        <div class="urg-legend-item urg-high">
+          <strong>緊急度：高（即時対応・生命危機）</strong>
+          0・Ⅰ群の病院危機、燃料1日以下・酸素1日以下＋呼吸器、透析断水、国道168/169/309寸断時の重症空路切替、通信途絶病院への緊急調査、在宅人工呼吸器・特殊栄養枯渇危機、活拠本部長の緊急権限委譲など
+        </div>
+        <div class="urg-legend-item urg-mid">
+          <strong>緊急度：中（優先調整・サイクル内手配）</strong>
+          EMIS本部体制管理・活拠箱作り、SCU搬送フロー図作成、SCU/搬出要員差配、医薬品『様式1』提出、デイ施設（⑥班）・入所施設（⑦班）の支援・二次避難調整、J-SPEED集計に基づく救護班見積、連絡調整会議・業務重複調整など
+        </div>
+        <div class="urg-legend-item urg-low">
+          <strong>緊急度：低（記録共有・定時処理）</strong>
+          Ⅲ群・支援不要病院の概況反映、給油完了時刻の記録・消し込み、1次隊帰還時の報告書受領、隣県集中搬送拠点の予備リスト転記、所管外照会（ボランティア等）の共通連絡様式（紙）による統括班回付など
+        </div>
+      </div>
+
+      <div class="course-btn-row">
+        <button type="button" class="primary-btn btn-orange" id="startModeB10Btn">
+          標準コース（10件タイムアタック）開始 ▶
+        </button>
+        <button type="button" class="primary-btn btn-navy" id="startModeB20Btn">
+          実践フルコース（20件タイムアタック）開始 ▶
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 5: MODE B PLAY ==================== -->
+  <section class="screen" id="screen-modeB-play">
+    <div class="chrono-hud">
+      <div class="hud-top">
+        <div class="hud-metrics">
+          <span class="hud-metric">案件<strong id="modeBProgressText">1 / 10</strong></span>
+          <span class="hud-metric">スコア<strong id="modeBScoreText">0</strong> pt</span>
+          <span class="hud-metric">判断経過<strong id="modeBTimeText">0.0</strong> 秒</span>
+          <span class="combo-pill" id="modeBComboPill" style="display:none;">2 COMBO!</span>
+        </div>
+        <button type="button" class="hdr-btn" id="quitModeBBtn" style="padding:4px 10px; font-size:12px;">中断して戻る</button>
+      </div>
+      <div class="timer-bar-wrap" title="1件あたり25秒スピードボーナスゲージ">
+        <div class="timer-bar-fill" id="modeBTimerBar" style="width:100%;"></div>
+      </div>
+    </div>
+
+    <div class="memo-slip">
+      <div class="memo-meta">
+        <span id="modeBMemoTime">発災後 2時間10分（10:40 受信）</span>
+        <span class="memo-sender" id="modeBMemoSender">発信：中和吉野活動拠点本部</span>
+      </div>
+      <div class="memo-body" id="modeBMemoBody"></div>
+    </div>
+
+    <div class="triage-panel" id="modeBTriagePanel">
+      <div class="triage-step-label">STEP 1：パス回し先の担当班を選択（全7班）</div>
+      <div class="team-select-grid" id="modeBTeamButtons"></div>
+
+      <div class="triage-step-label">STEP 2：緊急度を選択</div>
+      <div class="urg-select-grid" id="modeBUrgButtons">
+        <button type="button" class="triage-urg-btn u-high" data-urg="高">
+          緊急度：高
+          <small>即時対応・生命/安全危機</small>
+        </button>
+        <button type="button" class="triage-urg-btn u-mid" data-urg="中">
+          緊急度：中
+          <small>優先調整・順次手配</small>
+        </button>
+        <button type="button" class="triage-urg-btn u-low" data-urg="低">
+          緊急度：低
+          <small>記録共有・定時/様式処理</small>
+        </button>
+      </div>
+
+      <button type="button" class="primary-btn btn-orange" id="modeBSubmitBtn" disabled>
+        担当班と緊急度を選んで「仕分け確定！」
+      </button>
+    </div>
+
+    <div class="feedback-panel" id="modeBFeedbackPanel">
+      <div class="fb-banner">
+        <div class="fb-verdict" id="modeBVerdictText"></div>
+        <div style="font-size:13.5px; font-weight:800; color:var(--text-sub);" id="modeBPointGainText"></div>
+      </div>
+      <div class="ver3-ref-box" id="modeBRefText"></div>
+      <div class="fb-exp-text" id="modeBExpText"></div>
+      <div class="fb-tip-box" id="modeBTipText"></div>
+      <button type="button" class="primary-btn btn-navy" id="modeBNextBtn">次の受信メモへ進む ▶</button>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 6: RESULT & WEAK POINTS ==================== -->
+  <section class="screen" id="screen-result">
+    <div class="result-hero">
+      <div class="rank-badge rank-A" id="resRankBadge">Aランク</div>
+      <div style="font-size:14px; font-weight:800; color:var(--text-sub);" id="resSubTitle"></div>
+      <div class="score-big" id="resScoreBig">0 <span>/ 100</span></div>
+      <div style="font-size:14px; color:var(--text-sub);" id="resSummaryComment"></div>
+      <div class="breakdown-grid" id="resBreakdownGrid"></div>
+      <div class="result-actions" id="resActionButtons"></div>
+    </div>
+
+    <div class="weak-section" id="resWeakSection">
+      <h3 id="resWeakTitle">弱点分析と重点復習ポイント</h3>
+      <div class="weak-tag-cloud" id="resWeakTagCloud"></div>
+      <div id="resWeakList"></div>
+    </div>
+
+    <div class="weak-section">
+      <h3>全設問の回答履歴とVer3アクションカード根拠一覧</h3>
+      <div id="resAllHistoryList"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==================== MODAL: NARA RULES QUICK REFERENCE ==================== -->
+<div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="rulesModalTitle">奈良県固有運用ルール（Ver3アクションカード・管理シート要点早見表）</h3>
+      <button type="button" class="modal-close" id="closeRulesModalBtn">✕ 閉じる</button>
+    </div>
+    <div class="modal-body">
+      <div class="rule-grid">
+        <div class="rule-box">
+          <h4>1. 保健所管轄ベース＆3活拠プリセット</h4>
+          <ul>
+            <li>二次医療圏ではなく<strong>「保健所管轄（市町村ベース）」</strong>で統一。</li>
+            <li>活動拠点本部は<strong>奈良市・郡山・中和吉野［＋五條出張所］の3活拠</strong>（＋管理シート予備2行）。設置場所は<strong>災害拠点病院等（保健所含む）</strong>から選定。</li>
+            <li>南和西部（五條・野迫川・十津川）は<strong>吉野保健所［＋五條出張所］</strong>を含む。</li>
+            <li>活拠本部長は<strong>統括DMAT登録者</strong>が原則（非統括者立上げ時は到着後に権限委譲）。</li>
+          </ul>
+        </div>
+        <div class="rule-box">
+          <h4>2. 県内10病院すべて「同格の拠点病院」</h4>
+          <ul>
+            <li>災害拠点8病院＋<strong>奈良県西和医療センター・宇陀市立病院</strong>＝<strong>計10病院すべてを同格の拠点病院</strong>として運用（計26隊・統括18名）。</li>
+            <li>奈良市（2院）：県総合医療C、市立奈良</li>
+            <li>郡山（3院）：近畿大奈良、西和医療C、天理よろづ</li>
+            <li>中和・吉野（5院）：奈良医大、大和高田市立、済生会中和、宇陀市立、南奈良総合医療C</li>
+          </ul>
+        </div>
+        <div class="rule-box">
+          <h4>3. EMIS登録・情報基盤の一元化</h4>
+          <ul>
+            <li>初動で<strong>共通電子クロノロ（Googleスプレッドシート）＋Google Workspace＋JOIN</strong>に一本化。</li>
+            <li>調整本部登録、「本部体制管理」編集、活拠のEMIS登録（箱作り）、組織図・指揮系統図アップロードはすべて<strong>【②情報分析・病院支援班】へ一元化</strong>。</li>
+            <li>「病院支援リスト」は<strong>初動で1回のみ出力</strong>し、以後の更新はEMISで一元管理。</li>
+          </ul>
+        </div>
+        <div class="rule-box">
+          <h4>4. 医療搬送拠点（SCU）＆ 空路切替ルール</h4>
+          <ul>
+            <li>名称は<strong>「医療搬送拠点（SCU）」</strong>に統一。県内2か所（<strong>奈良県営競輪場</strong>［北和：市立奈良中心］・<strong>県立橿原運動公園</strong>［中南和：奈良医大中心］）を明記し、<strong>域外医療搬送拠点（SCU）は事前具体名を記載しない</strong>。</li>
+            <li><strong>国道168・169・309号寸断時</strong>は南和陸路進入を止め、ドクヘリ・自衛隊ヘリ等の<strong>空路へ切替</strong>（※<strong>国道425号は大型車進入不可</strong>）。</li>
+            <li>患者情報は<strong>EMIS搬送調整機能</strong>、機体追跡は<strong>スプレッドシート</strong>、全搬送患者に<strong>医療搬送カルテ</strong>添付。</li>
+          </ul>
+        </div>
+        <div class="rule-box">
+          <h4>5. 断水時の受水槽確認＆協定燃料・酸素・医薬品</h4>
+          <ul>
+            <li><strong>給水車</strong>：<strong>受水槽・院内配管の破損有無と給水車直結可否を最優先確認</strong>（透析機器有無も確認）。</li>
+            <li><strong>燃料</strong>：発注前に<strong>「公助同意（有償合意）」</strong>必須。県内協定（<strong>奈良県石油商業組合</strong>）またはエネ庁『燃料調整シート』（8桁施設番号・タンク番号・14KL幅6m×長9m等）。</li>
+            <li><strong>医療ガス（酸素）</strong>：薬務・衛生班経由で<strong>日本産業・医療ガス協会（JIMGA）奈良県支部</strong>へ手配（県内SCUの備蓄酸素ボンベ活用も確認）。</li>
+            <li><strong>医薬品等</strong>：『様式1』を搬入先別・品目区分別に1枚ずつ作成し<strong>薬務・衛生班（FAX:0742-XX-XXXX［担当課指定番号］）</strong>へ。</li>
+          </ul>
+        </div>
+        <div class="rule-box">
+          <h4>6. 県庁連携・デイ施設統一・特殊栄養・宿泊受入</h4>
+          <ul>
+            <li>県災対・福祉連絡は<strong>福祉医療総務班経由</strong>。所管外案件は<strong>共通連絡様式（紙）＋電子クロノロ</strong>で<strong>統括班</strong>へ。専門リエゾンは機能班近傍に<strong>集約配置</strong>。</li>
+            <li>⑥⑦班は病院CSCA確立まで<strong>【②病院支援班】と合流</strong>。<strong>デイ施設（通所）は⑥被災地域支援班に統一</strong>、<strong>入所施設は⑦社会福祉施設班</strong>（DWAT連携）。</li>
+            <li>とろみ食・経管栄養剤（特殊栄養食品）は<strong>保健支援調整班（JDA-DAT）</strong>、二次避難の宿泊施設受入は<strong>薬務・衛生班（旅館組合）</strong>。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // =========================================================================
+  // 1. 全7班マスター定義（Ver3 アクションカード準拠）
+  // =========================================================================
+  const TEAMS = [
+    {
+      id: 1,
+      code: '①',
+      shortName: '① 本部長・補佐',
+      fullName: '【①】本部長・本部長補佐',
+      color: '#B71C1C',
+      soft: '#FFF5F5',
+      mid: '#FECACA',
+      cp: '県庁CP：奈良県保健医療福祉調整本部（統括班等）・県災対本部（福祉医療総務班経由）',
+      keywords: ['保健所管轄3活拠', '同格10拠点病院', '専門リエゾン集約', '共通連絡様式(紙)', '医療支援調整班引継']
+    },
+    {
+      id: 2,
+      code: '②',
+      shortName: '② 情報分析・病院支援',
+      fullName: '【②】情報分析・病院支援班',
+      color: '#00695C',
+      soft: '#F0FAF8',
+      mid: '#B2DFDB',
+      cp: '県庁CP：医療支援調整班（地域医療連携課）・精神保健支援班（DPAT）・透析Co・小児周産期Co',
+      keywords: ['EMIS登録一元化', '事前リスト除外4段階', '病院版シート', 'R425大型不可', '有床診は⑥班へ分離']
+    },
+    {
+      id: 3,
+      code: '③',
+      shortName: '③ 活動指揮',
+      fullName: '【③】活動指揮班（部隊管理）',
+      color: '#1565C0',
+      soft: '#F0F6FF',
+      mid: '#BBDEFB',
+      cp: '県庁CP：DMAT調整班・医療支援調整班（救護班連携）・統括班（県外チーム受援窓口）',
+      keywords: ['各本部25名・10院26隊', '活動指示票Ver4.0', '安全管理Ver3.0両面', '夜間移動制限', '医療支援調整班連携']
+    },
+    {
+      id: 4,
+      code: '④',
+      shortName: '④ 物資支援',
+      fullName: '【④】物資支援班（ロジスティクス）',
+      color: '#D84315',
+      soft: '#FFF6F0',
+      mid: '#FFCCBC',
+      cp: '県庁CP：医療支援調整班（災対連絡は福祉医療総務班経由）・薬務・衛生班・災害薬事Co',
+      keywords: ['公助同意必須', '受水槽・配管破損確認', '県石商・JIMGA酸素', '様式1分割・指定FAX提出', '県内4集積所']
+    },
+    {
+      id: 5,
+      code: '⑤',
+      shortName: '⑤ 搬送調整',
+      fullName: '【⑤】搬送調整班',
+      color: '#4A148C',
+      soft: '#F7F2FC',
+      mid: '#E1BEE7',
+      cp: '県庁CP：DMAT調整班・医療支援調整班・精神保健支援班・県災対（航空運用調整班・消防/自衛隊）',
+      keywords: ['医療搬送拠点(SCU)統一', '域外SCU具体名不記載', 'R168/169/309空路切替', '重症患者搬送HL', '医療搬送カルテ添付']
+    },
+    {
+      id: 6,
+      code: '⑥',
+      shortName: '⑥ 被災地域支援',
+      fullName: '【⑥】被災地域支援班',
+      color: '#2E7D32',
+      soft: '#F2FAF2',
+      mid: '#C8E6C9',
+      cp: '県庁CP：保健支援調整班・要医療者支援班（健康推進課）・医療支援調整班・薬務・衛生班',
+      keywords: ['初動は②病院支援合流', 'デイ施設(通所)統一', '吉野保健所五條出張所', '災害診療記録2018', '在宅呼吸器・透析CP']
+    },
+    {
+      id: 7,
+      code: '⑦',
+      shortName: '⑦ 社会福祉施設',
+      fullName: '【⑦】社会福祉施設班',
+      color: '#AD1457',
+      soft: '#FDF2F7',
+      mid: '#F8BBD0',
+      cp: '県庁CP：福祉分野担当（医療・介護保険局／福祉医療総務班経由）・DWAT本部・保健支援調整班・薬務・衛生班',
+      keywords: ['入所施設中心・CSCA', '災害関連死防止', 'DWAT・情報共有基盤', '特殊栄養＝JDA-DAT', '宿泊受入＝薬務衛生班']
+    }
+  ];
+
+  // =========================================================================
+  // 2. モードA 設問データ（全7班 × 各7問 ＝ 計49問）
+  // =========================================================================
+  const MODE_A_QUESTIONS = [
+    {
+        "id": "t1_q1",
+        "teamId": 1,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 20分（初動）",
+        "categoryTag": "本部レイアウト・情報基盤一本化・EMIS一元化",
+        "situation": "奈良県内で最大震度7の直下型地震が発生。県庁内にDMAT調整本部を立ち上げる。DPAT・小児周産期・透析・災害薬事などの専門リエゾンが到着し始め、各班のクロノロやファイル共有方法も統一する必要がある。",
+        "question": "本部長・補佐として初動で行う「専門リエゾン配置」「情報共有基盤」「EMIS登録指示」の組み合わせとして正しいものはどれか？",
+        "choices": [
+            "専門リエゾンは分散せず関係機能班の近くに集約配置する。共通電子クロノロ（Googleスプレッドシート）＋Google Workspace＋JOINに一本化し、EMIS本部登録・体制管理編集は【②情報分析・病院支援班】へ指示する。",
+            "専門リエゾンは各活動拠点本部へ初動から1名ずつ分散配置する。記録は紙のホワイトボードと班別Excelで個別管理し、EMISの調整本部登録・体制管理編集は【③活動指揮班】へ指示する。",
+            "専門リエゾンは県災対本部の別室へ一括待機させる。情報共有はEMIS掲示板とFAXのみに限定し、EMISの本部登録および各活拠の箱作りは各機能班リーダーが分担して直接入力する。",
+            "専門リエゾンはすべて【⑤搬送調整班】の隣に固定配置する。全体クロノロはJOINのトーク履歴のみで代替し、EMISへの調整本部登録はDMAT事務局の派遣要員が到着するまで保留する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード① 本部長・補佐 表面【1】初動立ち上げ（1〜4・9項目目）／ 裏面2 本部運営ルール",
+        "explanation": "奈良県Ver3では、少人数の専門領域が連携しやすいよう「専門リエゾンは分散せず関係する機能班の近くにまとめて集約配置」します。また初動で共通電子クロノロ（Googleスプレッドシート）・Google Workspace・JOINへ情報基盤を一本化し、EMISの調整本部登録や「本部体制管理」編集は【②情報分析・病院支援班】へ指示して一元化します。",
+        "reviewTip": "専門リエゾンは機能班近傍に集約配置！電子クロノロ＋Workspace＋JOINで一本化し、EMIS登録は②情報分析班へ一元化する。"
+    },
+    {
+        "id": "t1_q2",
+        "teamId": 1,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 45分（初動）",
+        "categoryTag": "保健所管轄ベース・3活拠設置・統括DMAT",
+        "situation": "県内の活動拠点本部（活拠）および参集拠点の設置を決定し、各活拠の本部長を指名する段階になった。中和・吉野エリアでは先行した非統括DMAT隊員が暫定立ち上げの準備に入っている。",
+        "question": "奈良県固有の「管轄区分」「設置場所の選定」「活拠本部長の指名ルール」として正しいものはどれか？",
+        "choices": [
+            "「保健所管轄ごと」［奈良市・郡山・中和吉野（＋五條出張所）の3活拠基本］に災害拠点病院等（保健所を含む）から選定する（参集拠点は活拠兼務含む）。活拠本部長は統括DMAT登録者を原則とし、非統括者立上げ時は到着後に権限委譲させる。",
+            "「二次医療圏ごと」（奈良・東和・西和・中和・南和の5活拠基本）に基幹災害拠点病院のみから選定する（参集拠点との兼務は不可）。活拠本部長は先着した非統括DMAT登録者が引き継ぎ混乱防止のため撤収まで継続する。",
+            "「消防本部管轄ごと」（奈良市・生駒市・奈良県広域の3活拠基本）に保健所庁舎限定で選定する。活拠本部長は当該施設の病院長または保健所長を任命し、統括DMAT登録者は補佐役に専念させる。",
+            "「保健所管轄ごと」に県内8か所の災害拠点病院すべてへ活動拠点本部を設置する。参集拠点は県外の高速道路SAのみに設定し、活拠本部長はDMAT事務局から派遣されたロジスティックチーム員を指名する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード① 表面【1】初動立ち上げ（12・13項目目）／ 裏面1 拠点設置方針 ／ 管理シート[1]",
+        "explanation": "奈良県Ver3では二次医療圏区分を廃し、「保健所管轄ごと」（奈良市・郡山・中和吉野［＋五條出張所］の3活拠＋予備2行）に統一しています。設置場所は災害拠点病院等（保健所を含む）から選定し、活拠本部長は統括DMAT登録者を原則とします（非統括者立上げ時は到着後に権限委譲）。あわせて活拠へ「保健所・市町村等への連絡要員派遣」と「地域災害医療対策会議のコーディネート支援」を指示します。",
+        "reviewTip": "奈良県の活拠は「保健所管轄ベース（奈良市・郡山・中和吉野［＋五條出張所］）」！本部長は統括DMAT登録者（到着後に権限委譲）。"
+    },
+    {
+        "id": "t1_q3",
+        "teamId": 1,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 1時間（初動）",
+        "categoryTag": "県内10拠点病院同格・CSCA優先目標",
+        "situation": "初動のCSCA確立に向けた優先目標順位と、奈良県内の拠点病院へのDMAT配分方針を【③活動指揮班】と協議している。",
+        "question": "奈良県Ver3における「第一目標・第二目標」の基準および「県内拠点病院の扱い」として正しいものはどれか？",
+        "choices": [
+            "第一目標として各本部にコーディネーター25名（不足時は一般DMAT）を確保し、第二目標として災害拠点8病院に奈良県西和医療センター・宇陀市立病院を加えた「県内10病院すべてを同格の拠点病院」として各1チームを配分する。",
+            "第一目標として各本部にDMAT約5隊を一律配置し、第二目標として指定済みの「災害拠点8病院のみ」に各1チームを配分する（西和医療センター・宇陀市立病院は第三目標の一般病院枠として巡回対象にする）。",
+            "第一目標として県内10拠点病院すべてに各3チームを配置し、第二目標として救護所・避難所のTTT活動を開始する。各本部のコーディネーター要員は県庁職員のみで充足させDMATは充てない。",
+            "第一目標として基幹災害拠点病院（奈良医大・県総合医療C）の2院のみにDMATを集約配置し、残る8病院はEMISで0群・Ⅰ群と判定された場合のみ第四目標としてチームを派遣する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード① 裏面1 初動時の優先目標順位＆県内10拠点病院（計26隊・統括18名）／ 管理シート[2]・[4]",
+        "explanation": "CSCA確立の優先目標は、第一目標：調整本部・活拠の設置（各本部コーディネーター25名［不足時は一般DMAT］）、第二目標：拠点病院の体制確立（各1チーム配分）です。奈良県では災害拠点8病院に西和医療センター・宇陀市立病院を加えた「県内10病院（奈良市2・郡山3・中和吉野5＝計26隊・統括18名）すべてを同格の拠点病院」として扱います。",
+        "reviewTip": "西和医療C・宇陀市立を含む「県内10病院すべて同格の拠点病院」！第一目標＝各本部25名、第二目標＝10拠点病院に各1隊。"
+    },
+    {
+        "id": "t1_q4",
+        "teamId": 1,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 1時間30分（初動）",
+        "categoryTag": "県災対連絡（福祉医療総務班経由）・実働機関リエゾン",
+        "situation": "県災害対策本部からの公式被災情報の入手や福祉分野との調整、さらに警察・消防・自衛隊との実働連携ラインを確立したい。",
+        "question": "奈良県庁内における連絡窓口ルールと、警察・消防・自衛隊との調整方法として適切なものはどれか？",
+        "choices": [
+            "県災害対策本部や福祉分野との連絡は「福祉医療総務班」経由で行う。一方、警察・消防・自衛隊は県災対本部の指揮下にないため、災害対応スタッフルームへのリエゾン派遣を判断し、リエゾン間で直接調整する。",
+            "県災害対策本部や福祉分野との連絡は「薬務・衛生班」経由で行う。また警察・消防・自衛隊は県災対本部の完全な指揮下にあるため、直接のリエゾン接触は控えすべて文書決裁で依頼する。",
+            "県災害対策本部への連絡は各機能班が危機管理部へ個別に電話する。警察・消防・自衛隊との調整は活動拠点本部（保健所）レベルに一任し、県庁の調整本部からはリエゾンを出さない。",
+            "県災害対策本部との窓口は「精神保健支援班」に一本化する。消防・自衛隊ヘリの運航調整も福祉医療総務班の伝言のみで処理し、航空運用調整班やスタッフルームへは要員を派遣しない。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード① 表面【1】初動立ち上げ（7〜9項目目）／ 裏面2 県庁内連携ルール",
+        "explanation": "県災対本部・福祉分野との連絡や報道関連は「福祉医療総務班経由」で行います。また警察・消防・自衛隊は県災対本部の指揮下にない実働機関であるため、災害対応スタッフルームへのリエゾン派遣を判断し、リエゾン間で直接調整することが望ましいと明記されています（上位本部報告先はDMAT事務局［国立健康危機管理研究機構］および奈良県保健医療福祉調整本部）。",
+        "reviewTip": "県災対・福祉連絡は「福祉医療総務班経由」！警察・消防・自衛隊はスタッフルーム等で「リエゾン間直接調整」。"
+    },
+    {
+        "id": "t1_q5",
+        "teamId": 1,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災後 5時間（業務運営）",
+        "categoryTag": "連絡調整会議・所管外要請の共通連絡様式（紙）",
+        "situation": "11:00から奈良県保健医療福祉調整本部（統括班主催）の「連絡調整会議」が開かれる。また、DMAT調整本部に「道路啓開用の重機手配」や「一般ボランティア受付」などDMATの所管外・対応困難な要請が持ち込まれた。",
+        "question": "「連絡調整会議」の位置づけと業務重複防止、および「所管外要請」の処理ルールとして正しいものはどれか？",
+        "choices": [
+            "連絡調整会議は「情報共有・連携調整の場（意思決定の場ではない）」として出席し、県保健医療福祉調整本部との業務重複を防ぐよう分担を調整する。所管外・対応困難な要請は「共通連絡様式（紙）」と共通電子クロノロに記録し、統括班へ提出する。",
+            "連絡調整会議は「全医療チームの最高意思決定機関」であるため、個別搬送や物資発注もすべて同会議の多数決承認を待って実施する。所管外・対応困難な要請はJOINの全体ルームに貼るだけで引き継ぎ完了とする。",
+            "連絡調整会議へは【②情報分析班】の記録係のみを代理出席させ、病院への電話確認は正確性を期すため県庁職員とDMATで二重に実施する。所管外要請は発信元の市町村へ電話で差し戻す。",
+            "連絡調整会議は撤収前日に1回のみ開催される会議である。DMATの所管外要請については「医薬品等供給要請書（様式1）」に記入し、薬務・衛生班（FAX:0742-XX-XXXX）へ回付する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード① 表面【2】業務運営・調整（2・3項目目）／ 裏面2 県庁内ルール",
+        "explanation": "統括班主催の「連絡調整会議」は情報共有・連携調整の場であり意思決定の場ではありません。また奈良県保健医療福祉調整本部とDMAT調整本部が同一業務を行う弊害（重複）が生じないよう随時業務分担を調整します。所管外・対応困難な案件は口頭放置せず「共通連絡様式（紙）」と共通電子クロノロに記録した上で「統括班」へ提出します。",
+        "reviewTip": "連絡調整会議は情報共有の場（重複防止を調整）！所管外案件は「共通連絡様式（紙）＋電子クロノロ」で統括班へ提出。"
+    },
+    {
+        "id": "t1_q6",
+        "teamId": 1,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災初日 17:00（定時サイクル）",
+        "categoryTag": "機能班直接連携と頭越し防止・現状分析8項目",
+        "situation": "調整本部の各機能班が、保健医療福祉調整地域本部（保健所）や活動拠点本部の対応班とJOIN・常設WEB会議で直接やり取りを進めている。定時MTGを迎え、本部運営の統制を確認したい。",
+        "question": "機能班同士の直接連携における「頭越し防止ルール」と、本部運営の基本サイクルとして正しいものはどれか？",
+        "choices": [
+            "調整本部と地域本部（保健所）・活拠の機能班同士で直接連携させつつ、決定事項は必ず本部長へ報告・決裁を受けるルールを徹底する。定時MTGでは整理シート（8項目）に基づき「【現状分析】➡【課題・活動方針】➡【活動：クロノロ】」のサイクルを回す。",
+            "迅速化のため地域本部（保健所）・活拠との機能班間合意をもって正式決定とみなし、本部長決裁は事後報告とする。定時MTGではEMIS未入力率と搬送件数の2項目のみを確認してシートを更新する。",
+            "頭越し防止のため機能班同士のJOINや常設WEB会議による直接連絡は禁止し、すべて本部長補佐を経由させる。定時MTGでは各班のクロノロを最初から順番に読み上げる方式をとる。",
+            "地域本部（保健所）とは県庁統括班のみが連絡を取り、DMAT機能班は活動拠点本部（病院）とのみ連携する。整理シートは初動立ち上げ時に1回記入した後は撤収時まで固定する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード① 表面【2】業務運営・調整 ／ 裏面2・3 運営サイクル＆整理シート8項目",
+        "explanation": "Ver3では各カードに「地域本部（保健所）側対応班」欄を設け機能班同士の直接連携を促進する一方、指揮系統の混乱（頭越し）を防ぐため「決定事項は必ず本部長へ報告・決裁」を鉄則としています。また「現状分析と課題・活動方針シート（8項目）」を用いて【現状分析】➡【課題・方針】➡【活動：クロノロ】のサイクルを回します。",
+        "reviewTip": "機能班同士はJOIN・常設WEBで直接連携しつつ、「決定事項は必ず本部長へ報告・決裁（頭越し防止）」！"
+    },
+    {
+        "id": "t1_q7",
+        "teamId": 1,
+        "phase": "体制移行・撤収",
+        "timeLabel": "発災4日目（体制移行）",
+        "categoryTag": "DMAT活動終了目安・医療支援調整班への引継",
+        "situation": "病院避難と超急性期のライフライン危機対応が一巡し、全国からJMAT・日赤救護班・DHEAT・DWAT等の保健医療福祉活動チームが入り始めた。DMAT調整本部の移行・撤収を進める。",
+        "question": "DMAT活動終了の判断手続と、DMAT調整班（調整本部）の引き継ぎ先として正しいものはどれか？",
+        "choices": [
+            "「保健医療福祉活動チームや地域の医療資源が確保され、組織的な支援が行われていること」を終了目安として見極め、県（災害医療Co・DMAT事務局等の助言を踏まえた判断）の決定に備える。DMAT調整班の業務は「医療支援調整班」へ引き継ぎ、「保健医療福祉調整地域本部（保健所）」の運営安定化を支援する。",
+            "「県内すべての病院の停電・断水が完全復旧し全避難所が閉鎖されたこと」を終了目安とし、DMAT調整本部長の単独決裁で撤収を宣言する。DMAT調整班の業務はすべて「福祉医療総務班」へ一括移管する。",
+            "「発災後72時間の経過」をもって自動的にDMAT活動を終了し、残存する病院支援・搬送案件は近隣府県のDMAT調整本部へ引き継ぐ。県内の保健所（地域本部）への引き継ぎはDHEATに一任する。",
+            "DMAT調整班は亜急性期・慢性期も継続設置される常設班であるため引き継ぎは行わず、構成メンバーだけをDMAT隊員からJMAT隊員へそのまま入れ替えて運営を継続する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード① 表面【3】体制移行・撤収（1〜3項目目）",
+        "explanation": "DMAT活動終了の目安は「保健医療福祉活動チームや地域の医療資源が確保され、組織的な支援が行われていること」であり、県が災害医療Co・DMAT事務局等の助言を踏まえて決定します。DMAT調整班は超急性期〜急性期のみの設置であるため、県保健医療福祉調整本部の「医療支援調整班」および「保健医療福祉調整地域本部（保健所）」へ確実に引き継ぎます。",
+        "reviewTip": "DMAT調整班は超急性期〜急性期のみ！撤収時は県「医療支援調整班」と「保健医療福祉調整地域本部（保健所）」へ引き継ぐ。"
+    },
+    {
+        "id": "t2_q1",
+        "teamId": 2,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 25分（初動）",
+        "categoryTag": "EMIS登録一元化・初動3班合流",
+        "situation": "調整本部立ち上げ直後、本部長と【③活動指揮班】から「調整本部のEMIS体制管理の編集」「設置が決まった3活拠のEMIS登録（箱作り）」「県内指揮系統図・本部内組織図のEMISアップロード」を依頼された。",
+        "question": "【②情報分析・病院支援班】としてのEMIS対応および初動期の人員体制として正しいものはどれか？",
+        "choices": [
+            "EMISの「本部体制管理」登録・編集、活拠のEMIS箱作り、指揮系統図・組織図・連絡先一覧のアップロードは当班へ一元化されているため直ちに実施する。また病院CSCA確立までの初動期は【⑥被災地域支援班】【⑦社会福祉施設班】と合流し、病院支援を最優先で行う。",
+            "EMISの病院状況集計のみを当班で行い、活拠のEMIS箱作りと本部内組織図のアップロードは作成した【③活動指揮班】に実施させる。初動期から②・⑥・⑦班は厳格に席を分け、それぞれの担当施設調査を同時に開始する。",
+            "EMISの「本部体制管理」編集は県庁統括班の専権業務であるため県職員へ委ね、当班は【④物資支援班】と合流して県内4か所の物資集積所の在庫確認を初動の最優先業務として実施する。",
+            "活拠のEMIS箱作りは現地に到着した各活動拠点本部長が個別に行うルールのため控え、当班はDMAT事務局が全国版EMIS概況を公開するまで独自のアンケートフォームを作成して病院へ送信する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード② 情報分析・病院支援班 表面【1】初動立ち上げ（1・3項目目）／ 管理シート[1]",
+        "explanation": "奈良県Ver3の重要ルールとして、EMIS操作の錯綜を防ぐため「本部体制管理」の登録・編集、設置決定した活動拠点本部のEMIS登録（箱作り）、指揮系統図・組織図・連絡先一覧のアップロードはすべて【②情報分析・病院支援班】へ一元化されています。また初動期は⑥被災地域支援班・⑦社会福祉施設班と合流して病院支援を最優先します。",
+        "reviewTip": "EMISの本部体制管理・活拠の箱作り・組織図アップロードはすべて【②情報分析・病院支援班】へ一元化！初動は⑥⑦班も合流。"
+    },
+    {
+        "id": "t2_q2",
+        "teamId": 2,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 50分（初動）",
+        "categoryTag": "保健所管轄別EMIS概況・同格10拠点病院・大方針3区分",
+        "situation": "管理シート[2]を用いて「EMIS緊急時入力状況（カバー率）」および「EMIS概況」を作成する。",
+        "question": "奈良県Ver3におけるEMIS概況の「集計単位」「病院種別の区分」「病院大方針の3区分」として正しいものはどれか？",
+        "choices": [
+            "集計単位は活拠管轄＝「保健所管轄（市町村ベース：奈良市・郡山・中和吉野［＋五條出張所］）」とし、「県内10拠点病院（同格）／一般病院」に分けて集計する。大方針は「全避難／籠城／通常運用・病床拡張」の3区分とし、未確定数・支援不要数も計上する。",
+            "集計単位は「二次医療圏（奈良・東和・西和・中和・南和）」とし、「災害拠点8病院／その他一般病院（西和医療C・宇陀市立含む）」に分けて集計する。大方針は「病院避難／物資支援／経過観察」の3区分で計上する。",
+            "集計単位は「保健所管轄」とするが、拠点病院と一般病院は分けずに全病院一括で集計する。大方針は「全避難／一部避難／籠城」の3区分とし、未入力病院は自動的に「通常運用」へ算入する。",
+            "集計単位は「3消防本部管轄（奈良市・生駒市・広域消防）」とし、「基幹災害拠点病院／地域災害拠点病院／有床診療所」の3区分で集計する。大方針が未確定の病院は概況表の母数から除外する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード② 表面【1】（5項目目）・裏面2・3 ／ 管理シート[2]",
+        "explanation": "管理シート[2]のEMIS概況は、二次医療圏ではなく「活動拠点本部管轄＝保健所管轄（奈良市［拠点2］・郡山［拠点3］・中和吉野［拠点5］）」ごとに、同格の県内10拠点病院と一般病院を分けて集計します。病院評価群（0/Ⅰ/Ⅱ/Ⅲ）に加え、大方針（全避難／籠城／通常運用・病床拡張）、評価群・大方針「未確定」数、「支援不要」数を漏れなく把握します。",
+        "reviewTip": "EMIS概況は「保健所管轄別」×「同格10拠点病院／一般病院別」！大方針は「全避難／籠城／通常運用・病床拡張」＋未確定・支援不要。"
+    },
+    {
+        "id": "t2_q3",
+        "teamId": 2,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 1時間15分（初動）",
+        "categoryTag": "事前リスト除外4ステップ・初動1回出力・有床診分離",
+        "situation": "県から入手した「事前リスト（6つの脆弱性条件）」に被害情報を反映して「病院支援リスト」を作成し、他班や活拠へ共有する。リスト内に有床診療所のデータも含まれている。",
+        "question": "「病院支援リスト」の除外判定ステップ、更新ルール、および有床診療所データの扱いとして正しいものはどれか？",
+        "choices": [
+            "震度5強以下は「倒壊」除外、浸水3m未満は「浸水」除外、非停電かつ非浸水は「電源喪失」除外とする（土砂災害は土砂マップ・現地確認で判断）。リストは初動で1回のみ出力し以後はEMISで一元管理する。有床診療所データは病院と分けて【⑥被災地域支援班】へ共有する。",
+            "震度6弱以下は「倒壊」除外、浸水5m未満は「浸水」除外、土砂災害警戒区域は無条件で一括除外とする。病院支援リストは定時MTGごとに毎回再出力して配布し、有床診療所データは病院に含めて当班で一括管理する。",
+            "Is値0.6未満のみを「倒壊」対象として残し、透析機器保有病院は断水情報が確定するまでリストから除外する。リストはGoogleスプレッドシートで撤収まで更新し続け、有床診療所データは【⑦社会福祉施設班】へ移管する。",
+            "震度5強以下は「倒壊」・燃料・酸素の全項目を一括除外する。病院支援リスト（補給分）は活動拠点本部のみへ送付して本部内の【④物資支援班】へは渡さず、有床診療所データは医師会リエゾンへ直接返却する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード② 表面【1】（6・7項目目）・裏面2 事前リスト6条件＆除外判定4ステップ",
+        "explanation": "事前リスト6条件（①耐震無/未検査［Is値削除］、②浸水3m以上・土砂特別警戒、③電源喪失、④燃料1日以下＋呼吸器、⑤酸素1日以下＋呼吸器、⑥透析機器保有）を転写後、震度5強以下で倒壊除外→浸水3m未満で浸水除外→非停電かつ非浸水で電源喪失除外を行います。リスト出力は「初動1回のみ」で以後はEMIS一元管理が鉄則です。有床診療所は病院と分けて【⑥被災地域支援班】へ共有します。",
+        "reviewTip": "病院支援リストは「初動1回のみ出力→以後はEMIS一元管理」！有床診療所データは分離して【⑥被災地域支援班】へ共有。"
+    },
+    {
+        "id": "t2_q4",
+        "teamId": 2,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災後 3時間（業務運営）",
+        "categoryTag": "主要道路アクセス共有（R425大型不可）・不通病院の調査依頼",
+        "situation": "奈良県道路通行規制情報等を確認したところ、南和へ向かう国道168号・169号・309号で土砂崩落による通行止めが発生していた。また震度6強地域でEMIS未入力かつ電話不通の病院が残っている。",
+        "question": "道路アクセス情報の共有上の注意点と、通信途絶病院への対応として最も適切なものはどれか？",
+        "choices": [
+            "通行可能ルート（国道425号は大型車両進入不可である点を含む）を随時更新して【③活動指揮班】【④物資支援班】【⑤搬送調整班】へ即時共有し、電話でも状況不明なEMIS未入力病院は【③活動指揮班】へDMAT調査派遣を依頼する。",
+            "国道168・169・309号の寸断に伴い、通行止め規制のない国道425号を14KLタンクローリーおよび大型輸送バスの優先迂回ルートに指定して【④物資支援班】【⑤搬送調整班】へ共有し、不通病院へは衛星電話の郵送を手配する。",
+            "道路規制情報は【⑤搬送調整班】のみに関係するため他班へは共有せず、EMIS未入力かつ電話不通の病院については県災対本部（福祉医療総務班経由）を通じて地元消防団による外観確認のみを依頼する。",
+            "主要道路のアクセス可否は定時MTG（1日2回）でのみ報告し、電話不通病院については【②情報分析・病院支援班】が活動拠点本部を飛び越えて近隣の参集DMATへ直接出動命令を出す。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード② 表面【2】（2・4項目目）・裏面1 主要道路アクセス・裏面4 パス回しマトリクス",
+        "explanation": "道路アクセス可否は部隊移動・ローリー/給水車進入・患者搬送すべての前提となるため、【③活動指揮】【④物資支援】【⑤搬送調整】のオペレーション3班へ随時・即時共有します。特に奈良県では「国道425号は狭隘で大型車両進入不可」である点が必須知識です。またEMIS未入力・電話不通病院は【③活動指揮班】へDMAT調査派遣を依頼します。",
+        "reviewTip": "道路規制情報はオペ3班（指揮・物資・搬送）へ即時共有！R425は大型車進入不可。電話不通病院は【③活動指揮班】へ調査依頼。"
+    },
+    {
+        "id": "t2_q5",
+        "teamId": 2,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災後 6時間（業務運営）",
+        "categoryTag": "現状分析と課題（病院版）・公助同意と物資支援パス",
+        "situation": "調査派遣されたDMATや病院支援指揮所から現地病院の詳細報告を受け、籠城方針となった要物資支援病院の情報を【④物資支援班】へパス回しする。",
+        "question": "現地DMATに指定する標準報告様式と、【④物資支援班】へ伝達する際に整理すべき重要事項の組み合わせとして正しいものはどれか？",
+        "choices": [
+            "報告様式に「現状分析と課題（病院版）」を指定して人工呼吸器・特殊デバイス・透析・貯水槽破損・寝台用EV可否等を把握し、燃料・水・酸素の不足情報に優先度と「公助同意（有償取扱いへの合意）」の取得状況を添えて【④物資支援班】へ伝達する。",
+            "報告様式に「災害診療記録2018（J-SPEED様式）」を指定して外来傷病者数を把握し、物資支援は災害救助法で全額公費負担となるため費用合意の確認は省いて【④物資支援班】へ必要量のみを伝達する。",
+            "報告様式に「DMAT活動指示票（Ver4.0）」の裏面メモ欄を指定し、燃料・水・酸素の具体的な規格や公助同意の確認はすべて県庁の薬務・衛生班へ一任して当班からは病院名のみをパスする。",
+            "報告はEMIS緊急時入力の「可・不可」項目のみで完結させ、貯水槽破損や人工呼吸器台数などの詳細聞き取りは受援側病院の負担軽減のため行わずに【④物資支援班】へ引き継ぐ。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード② 表面【2】（5・8項目目）",
+        "explanation": "派遣DMAT・病院支援指揮所の報告様式には「現状分析と課題（病院版）」を指定し、在院患者数（担護送含む）・人工呼吸器・特殊デバイス（体外循環・CRRT等）・酸素・維持透析・自家発/貯水槽残日数・貯水槽破損・寝台用EV可否・公助同意を把握します。籠城病院の物資手配では有償取扱いの合意である「公助同意」の確認状況整理が不可欠です。",
+        "reviewTip": "病院調査の報告様式は「現状分析と課題（病院版）」！籠城病院の不足情報は「優先度＋公助同意」を整理して【④物資支援班】へ。"
+    },
+    {
+        "id": "t2_q6",
+        "teamId": 2,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災後 9時間（業務運営）",
+        "categoryTag": "病院避難候補リスト（管轄内対応不可）・精神/透析/周産期パス",
+        "situation": "管理シート[3]の病院避難候補（0群・Ⅰ群）のうち「避難決心：済」かつ「管轄内対応：不可」の一般病院が確定した。また、被災した精神科病院、断水した透析施設、ハイリスク妊産婦を抱える産科施設の情報も入っている。",
+        "question": "それぞれのパス回し先・連携先の組み合わせとして正しいものはどれか？",
+        "choices": [
+            "管轄内対応不可の避難病院（患者リスト・優先順位案）と10拠点病院空床/ヘリポート情報は【⑤搬送調整班】へ、精神科病院は「精神保健支援班（DPAT調整本部）」へ、透析は「医療支援調整班＋透析災害医療Co」へ、産科周産期は「医療支援調整班＋小児・周産期災害医療Co」へ連携する。",
+            "管轄内対応可の病院も含めた全0・Ⅰ群病院を直ちに【⑤搬送調整班】へ回し、精神科病院は「要医療者支援班」へ、透析施設は【④物資支援班】単独へ、産科周産期は「保健支援調整班」へそれぞれ連携する。",
+            "管轄内対応不可の病院はDMAT事務局へ直接依頼し、精神科・透析・産科周産期の専門病院情報はすべて県庁「統括班」へ共通連絡様式（紙）で提出して専門リエゾンへの個別連絡は控える。",
+            "病院避難候補リストの「避難決心：未」の段階から全患者を【⑤搬送調整班】のEMIS搬送調整機能へ一括登録し、精神科病院の転院調整も奈良医大以外の一般災害拠点病院へ均等割り当てする。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード② 表面【2】（7・9・10項目目）・裏面4 パス回しマトリクス ／ 管理シート[3]",
+        "explanation": "病院避難は「活拠管轄内完結」を優先し、「避難決心：済」かつ「管轄内対応：不可（※EMIS：圏域内対応）」の案件を患者リスト・優先順位（案）とともに【⑤搬送調整班】へパスします。また専門領域は書き分けルールに従い、精神科→精神保健支援班（DPAT）、透析→医療支援調整班＋透析Co、産科周産期→医療支援調整班＋小児・周産期Coへ連携します。",
+        "reviewTip": "「避難決心：済 × 管轄内対応：不可」を【⑤搬送調整班】へ！精神科＝精神保健支援班(DPAT)、透析・周産期＝医療支援調整班＋各専門Co。"
+    },
+    {
+        "id": "t2_q7",
+        "teamId": 2,
+        "phase": "体制移行・撤収",
+        "timeLabel": "発災4日目（体制移行）",
+        "categoryTag": "病院復旧・代替診療状況の医療支援調整班・地域本部への引継",
+        "situation": "超急性期・急性期の病院危機対応が収束に向かい、DMAT調整本部の撤収・体制移行準備を行うことになった。",
+        "question": "【②情報分析・病院支援班】が撤収時に取りまとめて引き継ぐ内容と、引き継ぎ先の組み合わせとして正しいものはどれか？",
+        "choices": [
+            "閉鎖されている医療機関の代替診療状況および医療機関の復旧進捗状況をまとめ、奈良県保健医療福祉調整本部「医療支援調整班」および「保健医療福祉調整地域本部（保健所）」へ引き継ぐ。",
+            "初動で出力した病院支援リストと未入力病院一覧のみをまとめ、奈良県災害対策本部「福祉医療総務班」および県内3消防本部へ引き継ぐ。",
+            "病院ごとの医薬品消費量と燃料使用実績のみを集計し、奈良県保健医療福祉調整本部「薬務・衛生班」およびDMAT事務局へ引き継ぐ。",
+            "県内10拠点病院のDMAT派遣実績のみを取りまとめ、奈良県医師会（JMAT本部）へ直接引き継いで保健所（地域本部）への情報移管は省略する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード② 表面【3】体制移行・撤収（1・2項目目）",
+        "explanation": "体制移行・撤収時には、①閉鎖されている医療機関の代替診療状況、②医療機関の復旧進捗状況を整理し、県庁カウンターパートである「医療支援調整班」および各圏域の「保健医療福祉調整地域本部（保健所）」へ引き継ぎます。",
+        "reviewTip": "撤収時は「閉鎖医療機関の代替診療状況」と「復旧進捗」をまとめ、医療支援調整班＋保健医療福祉調整地域本部（保健所）へ引継ぐ。"
+    },
+    {
+        "id": "t3_q1",
+        "teamId": 3,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 30分（初動）",
+        "categoryTag": "JOINグループ構築・組織図と活拠箱作りのEMIS一元化",
+        "situation": "調整本部立ち上げ直後、【③活動指揮班】として通信連絡網の構築、本部内組織図の作成、および設置が決まった活動拠点本部のEMIS登録を進める。",
+        "question": "奈良県Ver3の役割分担に沿った正しいアクションはどれか？",
+        "choices": [
+            "本部内および地域本部（保健所）・各活拠の活動指揮班とのJOINグループを作成する。県庁職員・専門Co/リエゾンを含めた「本部内組織図・人員マップ」を作成して掲示し、設置決定した活拠のEMIS箱作りとあわせて【②情報分析・病院支援班】へEMIS登録・アップロードを依頼する。",
+            "本部内JOINグループを作成し、DMAT隊員のみを記載した組織図を作成する。設置決定した活動拠点本部のEMIS登録（箱作り）および「本部体制管理」へのアップロードは【③活動指揮班】が直接EMISを操作して完了させる。",
+            "JOINグループの作成は【②情報分析・病院支援班】へ一任し、当班は参集拠点の駐車整理のみを行う。本部内の組織図作成とEMISへの箱作りは県庁「統括班」の職員へ依頼する。",
+            "各活動拠点本部との連絡は衛星電話のみとしJOINは使用しない。本部内組織図は本部長の承認を得ずに直ちにEMIS掲示板へ貼り付け、活拠の箱作りは現地到着隊に任せる。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード③ 活動指揮班 表面【1】初動立ち上げ（2〜5項目目）",
+        "explanation": "【③活動指揮班】は調整本部内全体・班間用JOINおよび地域本部（保健所）・活拠の活動指揮班とのJOINを作成し、県庁職員・専門リエゾンを含めた「本部内組織図・人員マップ」を作成・掲示します。その上で、EMISへのアップロードや活動拠点本部のEMIS登録（箱作り）は【②情報分析・病院支援班】へ依頼して一元管理します。",
+        "reviewTip": "本部内組織図・人員マップの作成は【③活動指揮班】、それをEMISへ登録・箱作りするのは【②情報分析・病院支援班】！"
+    },
+    {
+        "id": "t3_q2",
+        "teamId": 3,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 1時間10分（初動）",
+        "categoryTag": "必要DMAT数算定（CSCA/TTT）・県内10院26隊・隣県直入",
+        "situation": "管理シート[4]を用いて「必要DMAT数算定表（CSCA分／TTT分）」を作成し、隣県からの直入フローと参集拠点からの分配計画を立案する。",
+        "question": "奈良県の保有戦力およびCSCA分の算定目安・隣県直入フロー（参考例）として正しいものはどれか？",
+        "choices": [
+            "県内保有（同格10拠点病院・26チーム・統括18名）の稼働を把握し、CSCA分として①各本部コーディネーター25名（名単位で別計・不足時は一般DMAT）、②県内10拠点病院に各1隊（奈良市2・郡山3・中和吉野5）、③一般病院調査1隊（巡回可）を算定し、TTT分と合算する（直入例：滋賀・京都→奈良市、大阪・兵庫→郡山/中和吉野、和歌山→中和吉野）。",
+            "県内保有（災害拠点8病院・22チーム）を基準とし、CSCA分として①各本部「約5隊」（チーム単位で合算）、②災害拠点8病院に各2隊を算定する。隣県応援隊は直入を認めず全隊を一度県庁参集拠点へ集結させる。",
+            "CSCA分は県庁調整本部の10名のみとし、活動拠点本部および拠点病院への配置はすべてTTT分として算定する（直入例：大阪・兵庫→奈良市、滋賀・京都→中和吉野、三重→郡山）。",
+            "各本部コーディネーターは統括DMAT登録者のみで各25名を算定し、一般DMATでの代替は不可とする。県内10拠点病院には自院DMATが残るため外部からのCSCA配分算定は0隊とする。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード③ 表面【1】（6〜8項目目）・裏面1 ／ 管理シート[4]",
+        "explanation": "Ver3管理シート[4]では旧「約5隊」表記を廃止し、本部要員は「コーディネーター人数（各本部25名目安・名単位でCSCA隊数と別計）」で記載します。拠点病院CSCA分は同格10拠点病院（奈良市2・郡山3・中和吉野5）に各1隊、さらに一般病院調査（CSCA）と病院避難・籠城・地域/施設（TTT）を積み上げて不足数を算出します。",
+        "reviewTip": "本部要員は「名単位（各本部25名）」、拠点病院は「同格10院×各1隊（計26隊・統括18名保有）」でCSCA/TTT必要数を算定！"
+    },
+    {
+        "id": "t3_q3",
+        "teamId": 3,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 2時間（初動）",
+        "categoryTag": "受援窓口の線引き（DMAT vs 県外保健医療福祉活動チーム）・DMATロジ",
+        "situation": "県外から応援DMATが続々と参集し始めた。同時に「県外の保健医療福祉活動チーム（JMAT・DWAT等）の受援登録窓口はどこか」「空路参集したDMATの移動手段をどうするか」と相談が入った。",
+        "question": "奈良県Ver3における「受援窓口の線引き」と「DMATロジスティクスの原則」として正しいものはどれか？",
+        "choices": [
+            "DMATの受援は当班（DMAT調整班）が担当し、県外の保健医療福祉活動チームの受援窓口は県庁「統括班」が担当する。DMATのロジ（移動・宿泊・食料）は自己完結を基本としつつ、空路参集DMATの移動手段確保はDMATコーディネーションチームと連携して支援する。",
+            "DMATおよび県外の全保健医療福祉活動チーム（JMAT・日赤・DWAT等）の受援受付はすべて当班が一元窓口となる。空路参集DMATの移動手段は【⑤搬送調整班】が消防救急車を手配して輸送する。",
+            "県外DMATの受援窓口は県庁「福祉医療総務班」が担当し、当班は県内26チームの差配のみを行う。DMATの宿泊場所と食料は初日から受援病院が全隊分を用意する運用とする。",
+            "県外の保健医療福祉活動チームの受援窓口は各市町村の災害対策本部とし、空路参集DMATの県内移動については奈良県バス協会のリエゾンが調整本部内で常時手配する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード③ 表面【1】（9項目目）・【2】（4項目目）・裏面2 受援・ロジの線引き",
+        "explanation": "R7改正日本DMAT活動要領および県運営要領との整合により、県外「保健医療福祉活動チーム」の受援窓口は県庁「統括班」、DMATの受援は【③活動指揮班（DMAT調整班）】と明確に線引きされています。DMATロジは自己完結が基本ですが、空路参集時の移動支援等はDMATコーディネーションチーム（旧ロジスティックチーム）と連携し、必要時の宿泊・本部員の労務環境も確保します。",
+        "reviewTip": "DMAT受援＝③活動指揮班、県外保健医療福祉活動チーム受援＝県庁「統括班」！空路参集移動はDMATコーディネーションチーム連携。"
+    },
+    {
+        "id": "t3_q4",
+        "teamId": 3,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災後 3時間30分（業務運営）",
+        "categoryTag": "DMAT活動指示票Ver4.0・安全管理チャートVer3.0・マナー集",
+        "situation": "本部・参集拠点に到着した応援DMATに対し、活動拠点本部や通信途絶病院への派遣指示を出す。",
+        "question": "使用する「DMAT活動指示票」「安全管理チャート」の版数・運用法、および現地行動規範として正しいものはどれか？",
+        "choices": [
+            "「DMAT活動指示票（Ver4.0）」の『②参集チーム記載欄』を提出させて受付登録簿として活用し、「移動時の安全管理チャート」と「到着後の安全管理チャート」（Ver3.0）の両方を必ず提示する。あわせて「DMAT活動現地でのマナー集」の遵守を徹底する。",
+            "「DMAT活動指示票（Ver2.0）」を本部員がすべて代筆して控えを残さずチームへ渡し、裏面は「移動時の安全管理チャート」のみを提示する。現地病院では病院長の承認を待たずDMAT主導でトリアージを開始させる。",
+            "受付登録は別の手書き芳名帳で行い、指示票は口頭指示の補助メモとして希望チームにのみ配布する。「到着後の安全管理チャート」は現地到着後に各チームが自主判断で作成する運用とする。",
+            "指示票（Ver4.0）は活動拠点本部間の移動にのみ使用し、一般病院への調査派遣時はEMISのメール送信のみで代替して安全管理チャートの提示は省略する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード③ 表面【2】（3項目目）・裏面3 活動指示票（Ver4.0）＆安全管理チャート（Ver3.0）",
+        "explanation": "Ver3では「DMAT活動指示票（Ver4.0：2023.9.14改訂）」の3段階運用（①本部事前記載→②参集チーム記載［受付登録簿に活用］→③本部活動指示）と、「移動時＋到着後の安全管理チャート（Ver3.0：2023.9.1改訂）」の両面セット提示、さらに「DMAT活動現地でのマナー集」（病院長・支援指揮所指揮下での活動、現地職員への配慮・負担軽減）の周知徹底が明記されています。",
+        "reviewTip": "活動指示票Ver4.0の「②参集チーム記載欄」を受付簿に活用！安全管理チャートVer3.0は「移動時＋到着後」の両方を提示＋マナー集徹底。"
+    },
+    {
+        "id": "t3_q5",
+        "teamId": 3,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災初日 18:30（夜間移行）",
+        "categoryTag": "夜間安全管理・遊兵ゼロ化・1次隊48時間交代算定",
+        "situation": "日没を迎え余震が続く中、夜間体制への移行準備と翌日以降の交代隊数の算定を行う。",
+        "question": "夜間活動の安全管理、稼働部隊の把握、および交代タイミングの基準として正しいものはどれか？",
+        "choices": [
+            "本部夜勤シフトを組むとともに、活拠へ「夜間の無理な移動・活動の厳格な制限・常時連絡体制・EMIS活動状況入力徹底」を指示し、全隊の安否一元管理と「遊兵ゼロ化」を行う。1次隊は概ね48時間以内を基本（2次・3次隊やCoチームは柔軟対応）として交代隊数を算出する。",
+            "昼間の渋滞を避けるため未調査病院への車両移動は夜間に集中させ、定時連絡は翌朝8:30の朝MTGまで休止する。1次隊・2次隊とも一律72時間活動を必須として交代隊数を算出する。",
+            "夜間は全DMATの病院内活動も完全停止させて参集拠点へ引き揚げさせる。予備戦力を常時3割以上「待機遊兵」として残し、コーディネーションチームも必ず24時間ごとに全員入れ替える。",
+            "夜間の安全管理と安否確認は各チームの派遣元病院に一任し、調整本部では翌朝の集計のみ行う。1次隊の活動期間は概ね96時間以内を基本として追加要請数を抑える。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード③ 表面【2】（5〜9項目目）・裏面3",
+        "explanation": "夜間は二次災害リスクが急増するため、夜間の無理な移動制限・常時連絡体制・EMIS活動状況入力の徹底を活拠へ厳格に指示します。あわせて全隊のリアルタイム把握と「遊兵」ゼロ化管理を行い、1次隊は概ね48時間以内を基本（2次・3次隊やコーディネーションチームは柔軟対応）として交代計画を立てます。",
+        "reviewTip": "夜間の無理な移動は厳格制限！全隊のリアルタイム安否確認と「遊兵ゼロ化」、1次隊は概ね48時間以内基本で交代算定。"
+    },
+    {
+        "id": "t3_q6",
+        "teamId": 3,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災2日目 10:00（業務運営）",
+        "categoryTag": "他班からの派遣差配・SCU運営要員・救護班の医療支援調整班連携",
+        "situation": "【⑤搬送調整班】から「県内医療搬送拠点（SCU）運営要員と避難病院の搬出支援DMAT」の要請が入り、同時に【⑥被災地域支援班】【⑦社会福祉施設班】から「避難所・施設の巡回診療（JMAT・日赤・災害支援ナース等）派遣」の要請が入った。",
+        "question": "【③活動指揮班】としての適切な差配・連携対応はどれか？",
+        "choices": [
+            "TTT分として必要DMATを確保し、避難病院および医療搬送拠点（SCU）（競輪場：市立奈良中心／橿原運動公園：奈良医大中心）へ投入する。JMAT・AMAT・日赤救護班・災害支援ナース等の医療救護班については、所掌である県「医療支援調整班」と連携して派遣調整を行う。",
+            "医療搬送拠点（SCU）の運営要員は【⑤搬送調整班】の内部メンバーのみで賄わせ、当班は関与しない。JMAT・日赤救護班・災害支援ナースの派遣は県庁「保健支援調整班」へ直接指示して手配させる。",
+            "避難病院の搬出支援にはDMATを出さず民間救急乗務員に一任し、DMATはすべて避難所の慢性疾患診療へ振り向ける。災害支援ナースの派遣調整は県庁「薬務・衛生班」と連携して行う。",
+            "県内2か所の医療搬送拠点（SCU）は自衛隊のみで運営するためDMAT投入は不要とし、JMAT・AMAT等の医療救護班の派遣調整はすべて県庁「統括班」へ共通連絡様式（紙）で丸投げする。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード③ 表面【2】（10・11項目目）・裏面2 他機能班からの部隊派遣要請マトリクス",
+        "explanation": "【③活動指揮班】は他班（②情報分析・④物資・⑤搬送・⑥地域・⑦福祉施設）からの部隊派遣要請を一手に受け止めて差配します。医療搬送拠点（SCU）要員や搬出同乗にはDMAT（TTT分）を投入し、JMAT・AMAT・日赤救護班・災害支援ナース等の派遣調整は所掌である奈良県保健医療福祉調整本部「医療支援調整班」と連携して実施します。",
+        "reviewTip": "他5班からの派遣要請窓口は【③活動指揮班】！SCU・搬出にはTTT分DMAT投入、JMAT・日赤・支援ナースは「医療支援調整班」と連携調整。"
+    },
+    {
+        "id": "t3_q7",
+        "teamId": 3,
+        "phase": "体制移行・撤収",
+        "timeLabel": "発災4日目（体制移行）",
+        "categoryTag": "活動終了チームのEMISステータス確認・後続チームへの引継",
+        "situation": "DMATの活動終了・撤収フェーズに入り、派遣されていたDMAT各隊が順次活動を終えて帰還し始めている。",
+        "question": "【③活動指揮班】が体制移行・撤収時に確認・実施すべき事項として正しいものはどれか？",
+        "choices": [
+            "活動終了したチームのEMISステータス（帰着完了までの入力）および活動報告書（引継書）の提出状況を確認し、後続の保健医療福祉活動チーム（JMAT・日赤・DHEAT・DWAT等）および「医療支援調整班」へ現地活動状況・引継ぎ項目を引き継ぐ。",
+            "現地病院を出発した時点でEMISからチーム登録を一括削除し、活動報告書は後日各都道府県庁へ郵送させる。後続チームへの引き継ぎは各活動拠点本部で完結させ調整本部では集約しない。",
+            "活動終了チームの受付簿と活動報告書を取りまとめ、県災害対策本部「福祉医療総務班」へ提出して全医療救護班の指揮権を消防本部へ移管する。",
+            "帰還チームの安否確認はDMAT事務局に一任し、後続のJMAT・日赤救護班への引き継ぎは【⑥被災地域支援班】のみで行って病院支援の引継ぎは終了とする。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード③ 表面【3】体制移行・撤収（1・2項目目）",
+        "explanation": "DMATは帰院・帰着するまでが活動です。活動終了チームのEMISステータス更新および活動報告書（引継書）の提出状況を確実にチェックし、後続の保健医療福祉活動チーム（JMAT・日赤・DHEAT・DWAT等）および県「医療支援調整班」へ切れ目なく引き継ぎます。",
+        "reviewTip": "撤収時は「EMISステータス更新＋活動報告書（引継書）提出」を全隊確認し、後続の保健医療福祉活動チーム・医療支援調整班へ引継ぐ。"
+    },
+    {
+        "id": "t4_q1",
+        "teamId": 4,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 40分（初動）",
+        "categoryTag": "県内協定先確認・県内4集積所マッピング",
+        "situation": "発災直後、【④物資支援班】を立ち上げた。協定先やインフラ関係部局との調達ライン確立とあわせて、県内の「物資集積所・医薬品等集積所」をマッピングする。",
+        "question": "奈良県内の協定先および「県内物資集積所・医薬品等集積所（4か所）」の正しい組み合わせはどれか？",
+        "choices": [
+            "協定先（奈良県石油商業組合、日本産業・医療ガス協会奈良県支部、医薬品卸協同組合等）の稼働を確認し、県内4集積所である「奈良県営競輪場（奈良市）・第二浄化センター（広陵町）・消防学校（宇陀市）・吉野川浄化センター（五條市）」の位置と稼働状況を把握する。",
+            "協定先の稼働を確認し、県内4集積所である「奈良公園（奈良市）・県立橿原運動公園（橿原市）・奈良県総合医療センター（奈良市）・南奈良総合医療センター（大淀町）」を医薬品等集積所としてマッピングする。",
+            "県内集積所は「奈良県庁本庁舎・郡山保健所・中和保健所・吉野保健所」の4庁舎とし、燃料・医療ガス・医薬品の協定先確認はすべてDMAT事務局のロジスティックチーム到着後に開始する。",
+            "協定先（関西電力送配電・奈良県バス協会等）へ医薬品在庫を確認し、県内2か所の集積所である「奈良県営競輪場・県立橿原運動公園」のみを物資・医薬品集積所として把握する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード④ 物資支援班 表面【1】初動立ち上げ（3〜5項目目）・裏面3 ⑤県内集積所4か所",
+        "explanation": "初動では県災対本部（福祉医療総務班経由）および薬務・衛生班を通じて協定先（奈良県石油商業組合、JIMGA奈良県支部、医薬品卸協同組合等）の稼働を確認し、県内4か所の物資・医薬品等集積所（奈良県営競輪場・第二浄化センター・消防学校・吉野川浄化センター）をマッピングします（※橿原運動公園は医療搬送拠点［SCU］であり4集積所とは区別！）。",
+        "reviewTip": "奈良県の物資・医薬品集積所4か所＝「県営競輪場・第二浄化センター・消防学校・吉野川浄化センター」！（橿原運動公園はSCU）。"
+    },
+    {
+        "id": "t4_q2",
+        "teamId": 4,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災後 2時間30分（業務運営）",
+        "categoryTag": "最優先5条件・公助同意（有償合意）・不通病院の調査パス",
+        "situation": "【②情報分析・病院支援班】から病院支援リスト（補給）と籠城病院の不足情報が届いた。物資手配の優先順位付けと発注前確認を行う。",
+        "question": "最優先手配の対象条件、発注前に必須となる施設側合意、および電話不通病院への対応として正しいものはどれか？",
+        "choices": [
+            "「自家発電なし」「燃料1日以下」「人工呼吸器5台以上」「酸素残量1日以下＋人工呼吸器」「透析施設の水（透析機器あり）」を最優先とする。発注前に「公助同意（有償取扱いへの合意）」を確認し、EMIS未入力・電話不通病院は【③活動指揮班】へDMAT調査派遣を依頼する。",
+            "「燃料3日以下」「病床数300床以上」「救急告示あり」を最優先とする。災害救助法適用時は燃料・酸素とも全額県費負担（無償）となるため費用合意は省略し、電話不通病院へはまず2KLローリーを見切り発車させる。",
+            "「県内10拠点病院のみ」を最優先として一般病院の補給は2日目以降に回し、「公助同意」は納品完了後に経理担当者間で事後承諾を取る。電話不通病院の現地確認は市町村の防災担当課へ依頼する。",
+            "「耐震性無し」「浸水想定3m以上」の0群病院への長期籠城用燃料補給を最優先とし、発注前の「公助同意」は活動拠点本部長が病院長に代わって代理署名する運用とする。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード④ 表面【2】（2〜4項目目）・裏面1・2 ／ 管理シート[5]",
+        "explanation": "奈良県Ver3では最優先5条件として「自家発電なし」「燃料1日以下」「人工呼吸器5台以上」「酸素残量1日以下＋人工呼吸器」「透析施設の水」を明記しています。また燃料等の公助手配は原則有償（施設側費用支払）となるため、発注前の「公助同意」確認が必須です。EMIS未入力・電話不通時は【③活動指揮班】へDMAT調査派遣を依頼します。",
+        "reviewTip": "補給最優先5条件（自家発無・燃料1日以下・呼吸器5台以上・酸素1日以下＋呼吸器・透析水）＋発注前の「公助同意（有償合意）」必須！"
+    },
+    {
+        "id": "t4_q3",
+        "teamId": 4,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災後 4時間（業務運営）",
+        "categoryTag": "協定先・エネ庁ルートへの燃料要請・8桁施設番号・14KLローリー",
+        "situation": "人工呼吸器稼働中の籠城病院（燃料1日以下・公助同意済）へ非常用発電機燃料を手配する。県内協定と国ルートの両面で様式記入・手配を進めたい。",
+        "question": "非常用発電機燃料の要請ルートおよび『燃料調整シート』の必須確認スペックとして正しいものはどれか？",
+        "choices": [
+            "県内協定（奈良県石油商業組合 ※営業時間や供給上限等の協定運用条件に留意）または『燃料調整シート』（県災対［福祉医療総務班経由］→政府災対→資源エネルギー庁→石油連盟・全石連）で手配し、油種（ジェット含む）、8桁施設番号、タンク番号、荷姿、ローリー上限（14KL：幅約6m・長約9m等、2KL単位）を確認する。",
+            "国ルートはDMAT調整本部から近畿経済産業局へ直接電話発注し、県内協定（奈良県石油商業組合）は県庁常駐リエゾンを通じて24時間無制限に在庫を引き出す。数量は100L単位で指定し、14KLローリーは乗用車1台分の道幅があれば進入可能と判定する。",
+            "『医薬品等供給要請書（様式1）』に油種と必要量のみを記入して薬務・衛生班へ提出する。石油連盟覚書の8桁施設番号やタンク番号、給油口規格（ネジ/ワンタッチ）は配送業者が現地で調べるため事前確認は不要とする。",
+            "非常用発電機燃料はA重油または軽油のみが対象で携行缶・ポリタンク・ドラム缶での手配は不可とし、すべて28KL大型ローリー（幅約9m・長約16m）で拠点病院から順巡回給油させる。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード④ 表面【2】（5項目目）・裏面3 ①非常用発電機燃料 ／ 管理シート[5]",
+        "explanation": "国ルートはエネ庁指定『燃料調整シート』を用い「県災対（福祉医療総務班経由）→政府災対→資源エネルギー庁→石油連盟・全石連」へ要請し、県内協定は「奈良県石油商業組合」を活用します（営業時間や供給上限等の協定運用条件に留意）。8桁施設番号（XXX-XXXXX）、タンク番号、油種（ジェット・LSA/HSA等）、荷姿（ローリー/ドラム缶/携行缶・ポリタンク/コンテナ）、ローリーサイズ（14KL＝占有幅約6m・全長約9m等、2KL以上は2KL単位）の確認が必須です。",
+        "reviewTip": "燃料手配＝奈良県石油商業組合／エネ庁『燃料調整シート』！公助同意・8桁施設番号・タンク番号・油種・14KLローリー進入幅(6m×9m)を確認。"
+    },
+    {
+        "id": "t4_q4",
+        "teamId": 4,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災後 5時間（業務運営）",
+        "categoryTag": "断水時の受水槽・院内配管破損確認と給水車要請",
+        "situation": "断水地域にある透析病院から「貯水槽の水が減っており、明日の透析と入院診療のため給水車を要請したい」と連絡が入った。県水道局・市町村水道局へ給水調整を行う。",
+        "question": "給水車を手配する際、「最優先で確認すべき事項」と要請手順として正しいものはどれか？",
+        "choices": [
+            "「受水槽（貯水槽）および院内配管の破損有無と、給水車の直結給水可否」を最優先で確認する。あわせて受水槽の位置・高さ、駐車場所からの距離（ホース長）、必要水量、透析機器の有無を確認し、県水道局・市町村水道局（所定の給水要請ルート）へ依頼する。",
+            "「病床数あたりの平時1日使用水量」と「水道料金の支払同意書」のみを最優先で確認する。受水槽や院内配管の点検は給水車の注水作業を行いながら水漏れを見て判断するよう県水道局（10t大型給水車20台常備）へ依頼する。",
+            "透析用水は一般水道水と水質基準が異なるため水道局の給水車は使用不可とし、すべて薬務・衛生班を通じて注射用蒸留水（医薬品）として『様式1』で発注する。",
+            "給水車のホースはどの車両も100mまで延長可能で屋上高架水槽へも直接揚水できるため、受水槽の位置・高さや駐車スペースからの距離確認は省略して市町村災害対策本部へ一括要請する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード④ 表面【2】（7項目目）・裏面3 ②給水（給水車）",
+        "explanation": "地震による断水時、受水槽本体や院内配管が破損していると、給水車が到着して注水しても漏水して使えないばかりか院内水没による電源喪失等の二次被害を招きます。そのため「受水槽・院内配管の破損有無と給水車直結可否」が最優先確認事項です！（給水車の稼働台数・容量には限りがあるため、事前確認と優先順位付けが不可欠です）。",
+        "reviewTip": "断水・給水車手配の最優先確認＝「受水槽（貯水槽）・院内配管の破損有無と直結可否」＋ホース距離・高さ・透析機器有無！"
+    },
+    {
+        "id": "t4_q5",
+        "teamId": 4,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災後 6時間30分（業務運営）",
+        "categoryTag": "協定先への医療ガス（酸素）要請・医療搬送拠点(SCU)備蓄",
+        "situation": "人工呼吸器患者が入院中の病院で、医療用酸素の残量が1日以下となった。緊急で医療ガス（酸素）の配送手配と予備ボンベの確認を行う。",
+        "question": "奈良県における医療ガス（酸素）の要請ルート・様式および備蓄リソースとして正しいものはどれか？",
+        "choices": [
+            "液酸（CE：ローリー）・酸素ボンベ（容量・本数・口金規格）・濃縮器の別と消費量を確認し、『医薬品等供給要請書（様式1）』（ガス単独1枚）で「薬務・衛生班」経由にて協定先の「日本産業・医療ガス協会（JIMGA）奈良県支部」へ緊急配送を依頼する。また県内医療搬送拠点（SCU）（競輪場・橿原運動公園）備蓄酸素ボンベの活用も確認する。",
+            "医療ガスは高圧ガス保安法対象のため県災対本部（消防保安課）へ『燃料調整シート』を提出して手配する。また県内4か所の浄化センター集積所に7,000L大型酸素ボンベが各200本備蓄されているため放出を指示する。",
+            "定置式液化酸素（CE）の補充は災害時対応外となるため全例を在宅酸素濃縮器へ切り替えさせ、県庁「要医療者支援班」から在宅酸素メーカーへ直接病院配送を依頼する。",
+            "『医薬品等供給要請書（様式1）』に輸液・抗菌薬・酸素ボンベを1枚にまとめて奈良県医薬品卸協同組合へ直接FAXし、医療搬送拠点（SCU）の備蓄酸素は県外搬送患者専用のため転用確認は行わない。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード④ 表面【2】（8項目目）・裏面3 ④医療ガス",
+        "explanation": "医療ガスは『医薬品等供給要請書（様式1）』（医療ガス単独で1枚作成）を用い、県「薬務・衛生班」から協定先である「日本産業・医療ガス協会（JIMGA）近畿地域本部奈良県支部（TEL:0742-XX-XXXX / FAX:0742-XX-XXXX［協定先指定番号］）」へ手配します。さらに奈良県内の医療搬送拠点（SCU）（県営競輪場・橿原運動公園）には医療用酸素ボンベが備蓄されています。",
+        "reviewTip": "医療ガス（酸素）要請＝『様式1（ガス単独1枚）』で薬務・衛生班→JIMGA奈良県支部へ！県内2か所の医療搬送拠点(SCU)の備蓄酸素ボンベ活用も確認。"
+    },
+    {
+        "id": "t4_q6",
+        "teamId": 4,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災2日目 11:00（業務運営）",
+        "categoryTag": "医薬品等供給要請書（様式1）分割ルール・薬務衛生班FAX・特殊栄養",
+        "situation": "複数の病院・救護所から「医薬品・衛生資器材・血液製剤」の供給要請があり、あわせて避難所・福祉施設から「とろみ食・経管栄養剤（特殊栄養食品）」の要請も上がった。",
+        "question": "『医薬品等供給要請書（様式1）』の作成・提出ルール、および特殊栄養食品の連携先として正しいものはどれか？",
+        "choices": [
+            "災害薬事Coと連携し、『様式1』は「搬入先ごとに1枚、かつ医薬品・医療ガス・血液製剤の区分ごとに1枚ずつ」作成して「薬務・衛生班（薬務・衛生課長）宛（FAX:0742-XX-XXXX等の指定連絡先）」へ提出する（衛生資器材は代表商品名2つ例示＋数量）。特殊栄養食品（とろみ食・経管栄養剤）はJDA-DAT所管として「保健支援調整班」と連携する。",
+            "事務効率化のため管轄保健所内の全病院分を1枚の『様式1』に集約し、医薬品・医療ガス・血液製剤・経管栄養剤を一括記載して「医療支援調整班」へ提出する（医薬品はすべて先発品の銘柄指定で記入する）。",
+            "血液製剤は『様式1』の対象外であるため各病院から大阪府赤十字血液センターへ直接発注させ、ストーマ装具と特殊栄養食品（とろみ食）は福祉医療総務班を通じて一般救援物資として手配する。",
+            "『様式1』は県内4か所の医薬品集積所へ直接FAX送付し、災害時供給された麻薬が余剰となった場合は撤収時に医薬品卸協同組合へ返還する手続きをとる。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード④ 表面【2】（9・10項目目）・裏面3 ⑤医薬品・医療資材・血液製剤",
+        "explanation": "『医薬品等供給要請書（様式1）』の作成鉄則は「①搬入先ごとに1枚、かつ②医薬品・医療ガス・血液製剤の区分ごとに1枚ずつ分ける」ことです。宛先は「奈良県保健医療福祉調整本部 薬務・衛生班（薬務・衛生課長）TEL:0742-XX-XXXX / FAX:0742-XX-XXXX（担当課直通番号）」です（麻薬は返還不可・薬務立会廃棄、ストーマ装具も協定対象）。また特殊栄養食品はJDA-DAT所管として「保健支援調整班」と連携します。",
+        "reviewTip": "『様式1』は「搬入先別×品目区分（薬・ガス・血液）別に1枚ずつ」作成し薬務・衛生班（FAX:0742-XX-XXXX）へ！特殊栄養食品は保健支援調整班(JDA-DAT)。"
+    },
+    {
+        "id": "t4_q7",
+        "teamId": 4,
+        "phase": "体制移行・撤収",
+        "timeLabel": "発災4日目（体制移行）",
+        "categoryTag": "アクセス確認・完了確認時刻までの追跡・医療支援/薬務衛生班引継",
+        "situation": "発注したローリーや給水車・電源車（電力会社への高圧発電機車要請等）の進捗管理と、撤収に向けた引き継ぎを行う。",
+        "question": "発注後の追跡管理ルールと、撤収時の引き継ぎ先として正しいものはどれか？",
+        "choices": [
+            "給油車・給水車・電源車のアクセスルート確保状況を【②情報分析・病院支援班】と連携確認し、「発注済」で終わらせず現地への補給「完了確認時刻」まで進捗表・EMISで追跡する。撤収時は完了・継続案件を整理し、「医療支援調整班・薬務・衛生班」および行政インフラ部門へ引き継ぐ。",
+            "エネ庁燃料調整シートや様式1を送信した時点で管理シート[5]の進捗区分を「完了」にして消し込み、以後の配送遅延確認は各活動拠点本部へ一任して撤収時は県庁「統括班」のみへ一覧表を渡す。",
+            "電源供給車は全一般病院へ均等配備できる台数が関電奈良支社にあるため優先順位付けは行わず、撤収時はすべてのライフライン補給調整を日本赤十字社コーディネートチームへ引き継ぐ。",
+            "完了確認時刻の把握は燃料のみとし、給水・医療ガス・医薬品の継続案件は撤収時に一度すべて白紙リセットして各病院からの通常発注へ戻させる。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード④ 表面【2】（11項目目）・【3】体制移行・撤収 ／ 管理シート[5]",
+        "explanation": "物資支援で最も危険なのは「発注したつもりで道路寸断等により現地に届いていない」事態です。【②情報分析・病院支援班】とアクセスルートを確認し、進捗区分（情報不足〈確認中〉／発注済／完了）と「完了確認時刻」まで管理シート[5]とEMISで追跡します。撤収時は「医療支援調整班・薬務・衛生班」および行政インフラ部門へ引き継ぎます。",
+        "reviewTip": "物資は「発注済」で止めず、道路アクセス確認＋「完了確認時刻」まで追跡！撤収時は医療支援調整班・薬務・衛生班・インフラ部門へ引継ぐ。"
+    },
+    {
+        "id": "t5_q1",
+        "teamId": 5,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 30分（初動）",
+        "categoryTag": "災害医療Co補助・ドクターヘリ調整部・重症患者搬送ホットライン",
+        "situation": "発災直後、【⑤搬送調整班】を立ち上げる。当班の活動要領上の位置づけを確認し、空路・重症搬送の調整組織と相談窓口を立ち上げたい。",
+        "question": "奈良県Ver3における当班の位置づけ、組織設置、および統一窓口名称として正しいものはどれか？",
+        "choices": [
+            "「都道府県災害医療コーディネーターをサポートし補助を行う」位置づけのもと、調整本部内に「ドクターヘリ調整部」を設置して県災対本部の「航空運用調整班」へ要員を派遣し、航空機・DMAT車両・救急車を含む総合窓口として「重症患者搬送ホットライン」を確立する。",
+            "都道府県災害医療コーディネーターから独立して空路搬送の専権指揮を執る位置づけのもと、「ドクターヘリ調整部」は奈良医大基地病院内のみに設置し、ドクヘリ専用の「ドクターヘリ直通ホットライン」を開設する。",
+            "県災対本部の「航空運用調整班」がすべての患者マッチングを行うため調整本部内にはヘリ担当を置かず、陸路の消防救急車要請のみを受ける「広域転院調整窓口」を設置する。",
+            "初動から近隣府県のドクターヘリ指揮権を奈良県DMAT調整本部へ統合し、ホットラインは県内10拠点病院からの要請のみを受け付けて活動拠点本部からの相談は遮断する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑤ 搬送調整班 ヘッダー・表面【1】初動立ち上げ（4項目目）／ 管理シート[1]・[6]",
+        "explanation": "日本DMAT活動要領上、【⑤搬送調整班】は「都道府県災害医療コーディネーターをサポートし補助を行う」位置づけです。初動で調整本部内に「ドクターヘリ調整部」を設置するとともに県災対本部の「航空運用調整班」へ要員を派遣し、航空機・DMAT車両・救急車を含む総合相談窓口「重症患者搬送ホットライン」を確立します。",
+        "reviewTip": "搬送調整班は「都道府県災害医療Coのサポート・補助」！本部内に「ドクターヘリ調整部」設置＋「航空運用調整班」派遣＋「重症患者搬送ホットライン」確立。"
+    },
+    {
+        "id": "t5_q2",
+        "teamId": 5,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 1時間（初動）",
+        "categoryTag": "ドクヘリ運用3ステップ・県内10拠点病院ヘリポート確認",
+        "situation": "奈良県ドクターヘリ（基地：奈良医大／常駐基幹連携：南奈良総合医療C）の災害時運用と近隣県（大阪・和歌山・三重）応援要請の準備を進める。",
+        "question": "ドクターヘリ運用を進めるべき「正しい3ステップの順序」と「運用フェーズ」はどれか？",
+        "choices": [
+            "「①県内10拠点病院（同格）のヘリポート使用可否確認 ➡ ②搬送フロー図作成 ➡ ③運航調整」の順で進め、運用フェーズはまず「通常運用の延長」で対応し、県内対応困難時に「近隣県応援要請」へ移行する。",
+            "「①近隣府県へのドクヘリ応援要請 ➡ ②運航調整・機体投入 ➡ ③着陸可能なヘリポートの現地探索」の順で進め、発災直後から通常運用を停止して広域医療搬送専用フェーズへ切り替える。",
+            "「①搬送フロー図作成 ➡ ②DMAT事務局への全国応援要請 ➡ ③災害拠点8病院のヘリポート確認」の順で進め、西和医療センターと宇陀市立病院のヘリポート確認は対象外とする。",
+            "「①自衛隊CH-47の要請 ➡ ②域外SCUへの集結指示 ➡ ③県内ドクヘリの待機解除」の順で進め、日没後も照明車を用いてドクターヘリの夜間連続運航を実施する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑤ 表面【1】（5項目目）・裏面1 ドクターヘリ運用 ／ 管理シート[6]",
+        "explanation": "ドクターヘリ運用は「①県内10拠点病院（同格）のヘリポート使用可否確認 ➡ ②搬送フロー図作成 ➡ ③運航調整」の順序を守ることが鉄則です（着陸可否とフローが未定のまま機体だけ呼んでも運用できないため）。また8:30〜日没・最大2名搭乗を基本とし、通常運用の延長から県内困難時に近隣県応援要請へと段階的に拡大します。",
+        "reviewTip": "ドクヘリ運用の順序＝「①10拠点病院ヘリポート可否確認 ➡ ②搬送フロー図作成 ➡ ③運航調整」（通常延長→近隣県応援）！"
+    },
+    {
+        "id": "t5_q3",
+        "teamId": 5,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 1時間45分（初動）",
+        "categoryTag": "医療搬送拠点(SCU)表記統一・県内2か所・域外SCU不記載",
+        "situation": "ホワイトボード管理シート[6]に県全体の「緊急避難搬送フロー図」とSCU設置場所を記載する。",
+        "question": "奈良県Ver3における「SCUの統一表記」「県内設置場所2か所」「域外SCUの記載ルール」として正しいものはどれか？",
+        "choices": [
+            "名称は「医療搬送拠点（SCU）」に統一する。県内2か所として「奈良県営競輪場（北和：市立奈良中心）」と「県立橿原運動公園（中南和：奈良医大中心）」を明記し、域外医療搬送拠点（SCU）は事前具体名（八尾SCU等）を記載せず空欄（調整結果に基づき記入）とする。",
+            "名称は「広域搬送拠点臨時医療施設（SCU）」とし、県内は「県立橿原運動公園」の1か所のみを記載、域外SCU欄には関西広域連合計画に基づきあらかじめ「八尾空港SCU・関西国際空港SCU」を固定印字しておく。",
+            "名称は「医療搬送拠点（SCU）」とし、県内2か所として「第二浄化センター（広陵町）」と「吉野川浄化センター（五條市）」を明記する。陸路搬送では地域の病院から医療搬送拠点（SCU）への直行搬送は不可とする。",
+            "県内SCUは「奈良県総合医療センター」と「南奈良総合医療センター」の院内ヘリポート2か所を指し、運動公園や競輪場には設置しない。域外SCUは伊丹空港SCUを第一候補として明記する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑤ 表面【1】（6・10項目目）・裏面1・3 ／ 管理シート[1]・[6]",
+        "explanation": "奈良県Ver3の重要改訂ポイントとして、表記はすべて「医療搬送拠点（SCU）」へ統一されました。県内医療搬送拠点（SCU）は「奈良県営競輪場（北和：市立奈良中心）」と「県立橿原運動公園（中南和：奈良医大中心）」の2か所を明記し、域外医療搬送拠点（SCU）は災害状況により変わるため具体名（八尾SCU等）を記載しない方針です。陸路は「地域の病院⇒拠点病院⇒医療搬送拠点（SCU）設置場所（※直行可）」です。",
+        "reviewTip": "「医療搬送拠点（SCU）」表記統一！県内2か所＝奈良県営競輪場・県立橿原運動公園。域外医療搬送拠点（SCU）は具体名を事前記載しない！"
+    },
+    {
+        "id": "t5_q4",
+        "teamId": 5,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災後 3時間30分（業務運営）",
+        "categoryTag": "国道168/169/309寸断時のヘリ空路切替・国道425号大型不可",
+        "situation": "南和地域の病院から重症・中等症患者の緊急搬出要請が入ったが、【②情報分析・病院支援班】から「国道168号・169号・309号が土砂崩落で全面寸断」と共有された。一部から「国道425号を使って大型バスや救急車隊を陸路進入させよう」と提案が出た。",
+        "question": "奈良県の地理・道路特性を踏まえた【⑤搬送調整班】の判断として最も適切なものはどれか？",
+        "choices": [
+            "国道425号は狭隘道路で「大型車両進入不可」であり、国道168・169・309号寸断時の無理な南和陸路進入は危険なため止め、速やかにドクターヘリや自衛隊大型ヘリ（CH-47等）による「空路搬送」へ切り替える（離着陸場と接続陸路搬送をセットで調整）。",
+            "国道168・169・309号が寸断された場合の公式緊急輸送道路が国道425号であるため、緊急消防援助隊の救急車隊および奈良県バス協会の大型バス（50人乗り）を国道425号経由で南和へ陸路投入する。",
+            "ドクターヘリは拠点病院間搬送にしか使用できないため南和へは投入せず、国道168号の道路啓開が完了するまで【④物資支援班】の物資投下のみで数日間待機させる。",
+            "和歌山県側からの紀勢自動車道・国道425号ルートであれば大型車両も通行可能と判断し、和歌山県DMAT調整本部へ大型民間救急バスの南和乗り入れを要請する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑤ 裏面1・3 山間部切替・自衛隊CH-47調整 ／ 管理シート[6]",
+        "explanation": "紀伊半島山間部へ向かう国道168号・169号・309号が寸断された場合、東西を結ぶ国道425号は急峻・狭隘な「酷道」であり「大型車両進入不可」です。Ver3では「国道168/169/309号寸断時は南和陸路進入を止め空路切替」と明記されており、ドクヘリや自衛隊ヘリ（CH-47等：自衛隊リエゾン・航空運用調整班調整）と着陸後の接続陸路搬送（医療搬送拠点［SCU］等）をセットで調整します。",
+        "reviewTip": "国道168・169・309号寸断時は南和陸路を止め「ヘリ空路」へ即時切替！（※国道425号は大型車両進入不可！）"
+    },
+    {
+        "id": "t5_q5",
+        "teamId": 5,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災後 6時間（業務運営）",
+        "categoryTag": "医療搬送カルテ添付・EMIS搬送調整とスプシ使い分け・SCU要員",
+        "situation": "「避難決心：済」かつ「管轄内対応：不可」となった0群病院の病院避難オペレーションを開始する。",
+        "question": "「患者への添付書類」「情報管理ツールの使い分け」「搬出・SCU運営要員の要請先」として正しいものはどれか？",
+        "choices": [
+            "全搬送患者に「医療搬送カルテ（災害時診療情報提供書）」を添付させる。患者情報は「EMIS搬送調整機能」で管理し、ヘリ等の機体位置・到着追跡は「スプレッドシート」で行う。搬出支援・同乗DMATおよび医療搬送拠点（SCU）運営要員は【③活動指揮班】へ要請する。",
+            "重症患者にのみトリアージタッグを装着して中等症以下の書類添付は省略する。患者情報も機体動態もすべて「Googleスプレッドシート」のみで管理し、医療搬送拠点（SCU）運営要員は【⑤搬送調整班】が参集拠点から直接引き抜く。",
+            "全搬送患者に「災害診療記録2018（J-SPEED様式）」の原本を持たせる。患者情報とヘリ機体追跡はどちらも「EMIS搬送調整機能」のみで管理し、搬出支援要員は県災対本部の消防リエゾンへ一括要請する。",
+            "患者抽出は年齢順のみで行い（寝台用EV可否や特殊デバイス有無は現地一任）、患者情報はJOINトークルームで共有、医療搬送拠点（SCU）の運営要員はDMAT事務局へ直接派遣要請する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑤ 表面【2】（2〜4・6項目目）・裏面1・2",
+        "explanation": "奈良県の病院避難オペレーションでは、①病院版シート項目（担護送・人工呼吸器・特殊デバイス・酸素・維持透析・寝台用EV可否）に基づく優先順位決定、②全搬送患者への「医療搬送カルテ（災害時診療情報提供書）」添付徹底、③「患者情報＝EMIS搬送調整機能」「機体動態追跡＝スプレッドシート」の明確な使い分け、④搬出・付添DMAT・医療搬送拠点（SCU）要員の【③活動指揮班】への要請が定められています。",
+        "reviewTip": "病院避難は全員に「医療搬送カルテ」添付！患者管理＝EMIS搬送調整機能、機体追跡＝スプレッドシート、搬出/SCU要員＝【③活動指揮班】へ要請。"
+    },
+    {
+        "id": "t5_q6",
+        "teamId": 5,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災2日目 13:00（業務運営）",
+        "categoryTag": "精神科(DPAT)・透析/周産期搬送・奈良県バス協会の留意点",
+        "situation": "精神科病院の避難搬送、被災透析施設の患者移動、および福祉施設入所者の集団二次避難（奈良県バス協会のバス活用検討）を並行して調整する。",
+        "question": "特殊患者の連携先および「奈良県バス協会」活用時の実務留意点として正しいものはどれか？",
+        "choices": [
+            "精神科病院避難は「精神保健支援班（DPAT調整本部・奈良医大等）」、透析・小児周産期は「医療支援調整班＋透析Co／小児・周産期Co」と連携する。奈良県バス協会（福祉医療総務班経由）は大型バス中心・主に関係者輸送想定（本部常駐リエゾン無）のため、患者転用時は座位可否・酸素・ストレッチャー対応を事前確認する。",
+            "精神科・透析・周産期の病院避難もすべて【⑤搬送調整班】が一般病院と同一枠で割り振り、専門班への事前連携は省く。奈良県バス協会はリフト付き中型福祉バスを常備し調整本部内にリエゾンが常駐しているため臥位患者の集団搬送に優先投入する。",
+            "精神科病院避難は「要医療者支援班」、透析患者搬送は「薬務・衛生班」と連携する。奈良県バス協会への要請は各活動拠点本部から民間バス営業所へ直接電話して手配する。",
+            "福祉施設や避難所からの二次避難搬送は【⑥被災地域支援班】【⑦社会福祉施設班】が独自に車両調達まで完結させるため、【⑤搬送調整班】は病院間転院以外の車両調整には関与しない。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑤ 表面【2】（9項目目）・裏面3 搬送手段・特殊患者の要請経路マトリクス ／ 管理シート[6]",
+        "explanation": "精神科病院避難は精神保健支援班（DPAT調整本部・災害拠点精神科病院である奈良医大等）と連携し、透析・小児周産期は医療支援調整班＋各専門Coと連携します。また奈良県バス協会との協定車両は大型バス（主に関係者輸送想定・本部常駐リエゾン無）であるため、患者や要配慮者搬送へ転用する際は座位保持可否・酸素・ストレッチャー対応等の仕様確認が必須です。",
+        "reviewTip": "精神科搬送＝精神保健支援班(DPAT)、透析/周産期＝医療支援調整班＋各Co！県バス協会は大型50人以上・関係者輸送想定のため座位・酸素等を要確認。"
+    },
+    {
+        "id": "t5_q7",
+        "teamId": 5,
+        "phase": "体制移行・撤収",
+        "timeLabel": "発災4日目（体制移行）",
+        "categoryTag": "一般救急体制への復帰・県内3消防本部と医療支援調整班への引継",
+        "situation": "病院避難と広域医療搬送がすべて完了し、災害時の特別搬送体制から一般救急体制へ復帰・撤収する段階となった。",
+        "question": "【⑤搬送調整班】が行う実績整理および引き継ぎ先として正しいものはどれか？",
+        "choices": [
+            "広域医療搬送・病院避難の進捗管理表を締めて搬送実績をまとめ、県内3消防本部（奈良市消防局・生駒市消防本部・奈良県広域消防組合）、民間救急等の調整ライン、および「医療支援調整班」へ最終確認・引き継ぎを行う。",
+            "進捗管理表を締めて搬送実績をまとめ、奈良県広域消防組合の1本部のみへ全県分の救急搬送ラインを引き継いで、県庁側は「福祉医療総務班」へ書類を提出して終了する。",
+            "重症患者搬送ホットラインの番号をそのまま各保健所（地域本部）へ転送設定し、搬送調整業務は県「保健支援調整班（DHEAT）」へすべて引き継ぐ。",
+            "県外へ広域搬送した患者の帰還搬送（バックトランスファー）が完了するまでDMAT搬送調整班を数か月間維持し、地元消防本部への引き継ぎは行わない。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑤ 表面【3】体制移行・撤収（1・2項目目）",
+        "explanation": "一般救急体制への復帰にあたっては、進捗管理表を締めて搬送実績を整理し、奈良県内の3消防本部（奈良市消防局・生駒市消防本部・奈良県広域消防組合）や民間救急等の調整ライン、および県保健医療福祉調整本部「医療支援調整班」へ確実に最終確認・引き継ぎを行います。",
+        "reviewTip": "搬送撤収時は進捗表を締めて実績をまとめ、「県内3消防本部（奈良市・生駒市・奈良県広域）＋民間救急＋医療支援調整班」へ引き継ぐ！"
+    },
+    {
+        "id": "t6_q1",
+        "teamId": 6,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 20分（初動 Phase 1）",
+        "categoryTag": "初動最優先は病院支援班合流・有床診療所データの分離引取り",
+        "situation": "発災直後、あなたは【⑥被災地域支援班】の担当となった。まだ県内病院のEMIS入力が進んでおらず、病院のCSCAが確立していない超急性期である。",
+        "question": "初動期（病院のCSCA確立まで）に【⑥被災地域支援班】が★最優先で取るべき行動と、有床診療所データの扱いとして正しいものはどれか？",
+        "choices": [
+            "病院のCSCA確立まではまず【②情報分析・病院支援班】と合流し、病院の情報収集・病院支援リスト作成を最優先で支援する。その際、病院と有床診療所のデータは分けて整理し、有床診療所データを当班（⑥被災地域支援班）へ分離して引き取る。",
+            "初動立ち上げ直後から【②情報分析・病院支援班】とは独立して動き、県内すべての無床医科・歯科診療所への一斉電話ローラー調査を最優先で開始する（有床診療所は病院に準じるため②班に残す）。",
+            "初動期は【⑦社会福祉施設班】と合流して特別養護老人ホームの被害集約を最優先で行い、有床診療所データは病床を持つため県内10拠点病院の活動拠点本部へ直接振り分ける。",
+            "病院のCSCAが確立するまでは本部に待機せず、指定避難所の開設状況を現地確認するため班員全員で奈良市・郡山・中和吉野の3保健所へ分散移動する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑥ 被災地域支援班 表面【1】★最優先（1・5項目目）・裏面1 Phase 1",
+        "explanation": "発災直後のPhase 1（病院のCSCA確立まで）では、【⑥被災地域支援班】と【⑦社会福祉施設班】はまず【②情報分析・病院支援班】に合流し、最優先である病院の安否・病院支援リスト作成を一体となって支援します。その過程で、有床診療所データを病院データから分離して【⑥被災地域支援班】が引き取ります。",
+        "reviewTip": "⑥被災地域・⑦福祉施設とも「初動最優先は②病院支援班への合流」！有床診療所データは病院と分離して⑥班が引き取る。"
+    },
+    {
+        "id": "t6_q2",
+        "teamId": 6,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 3時間（初動 Phase 2）",
+        "categoryTag": "デイ施設（通所施設）の⑥班統一管理・吉野保健所五條出張所",
+        "situation": "市町村から「通所介護事業所（デイ施設）に帰宅困難の高齢者が残っている」との連絡と、五條市・野迫川村・十津川村の避難所・孤立集落情報が届いた。",
+        "question": "奈良県Ver3における「デイ施設（通所施設）の担当班」および「南和西部の保健所管轄」として正しいものはどれか？",
+        "choices": [
+            "デイ施設（通所施設）は【⑦社会福祉施設班】ではなく【⑥被災地域支援班】で統一管理する（⑦班は入所施設中心）。また南和西部（五條・野迫川・十津川）は中和・吉野管轄のうち「吉野保健所［＋五條出張所］」を含めて連携・把握する。",
+            "デイ施設（通所施設）は介護保険施設であるためすべて【⑦社会福祉施設班】へパス回しする。また五條市・野迫川村・十津川村は西和地域に隣接するため「郡山保健所」の管轄として集計する。",
+            "高齢者デイ施設は【⑦社会福祉施設班】、障がい者通所施設は【⑥被災地域支援班】と対象者年齢で二分割して管理し、南和西部は県庁直轄の予備活拠［4］が単独で管轄する。",
+            "デイ施設（通所施設）は宿泊設備がないため指定避難所へ統合されたものとして個別リスト管理は行わず、五條市・十津川村方面は「中和保健所本所」のみを窓口として調整する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑥ 表面【1】（8項目目）・裏面2 ／ 管理シート[7]",
+        "explanation": "Ver3の明確な役割分担として、「通所施設（デイ施設）は⑥被災地域支援班に統一」「入所施設（特養・老健・障がい者施設等）は⑦社会福祉施設班が担当」と整理されています。また広大な南和西部（五條市・野迫川村・十津川村）については吉野保健所［＋五條出張所］を含めて地域本部（保健所）と連携します。",
+        "reviewTip": "「デイ施設（通所施設）＝⑥被災地域支援班」に統一！（入所施設＝⑦班）。南和西部は「吉野保健所［＋五條出張所］」を含む！"
+    },
+    {
+        "id": "t6_q3",
+        "teamId": 6,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 4時間（初動）",
+        "categoryTag": "D24H避難所位置把握・災害診療記録2018（J-SPEED様式）指定",
+        "situation": "指定避難所・臨時避難所の全体像を可視化し、現地に入るDMATや各種保健医療福祉活動チームの診療データ集計ルールを統一したい。",
+        "question": "避難所のGIS把握ツールと、診察時に指定すべき標準記録様式の名称として正しいものはどれか？",
+        "choices": [
+            "「D24H」等で指定・臨時避難所の位置と規模を把握し、DMAT・各種保健医療福祉活動チームの診察時の標準様式として「災害診療記録2018（J-SPEED様式）」を指定してJ-SPEED入力徹底を周知する。",
+            "「EMIS避難所管理画面」のみで指定避難所だけを把握し（臨時避難所は対象外）、診察時の標準様式には「医療搬送カルテ（災害時診療情報提供書）」を指定して日報をFAX回収する。",
+            "「Googleマップのマイマップ」に車中泊者数を手入力し、JMATや日赤救護班にはそれぞれの母体団体の独自診療録様式を使用させてDMAT調整本部での症候群集計は行わない。",
+            "「奈良県防災ポータル」で指定避難所のみを集計し、診察時の標準様式には「現状分析と課題（病院版）」を指定して1患者につき1枚ずつEMISへアップロードさせる。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑥ 表面【1】（7・10項目目）・裏面1 Phase 3",
+        "explanation": "指定避難所だけでなく臨時避難所も含めて「D24H」等で位置・規模・衛生環境をGIS可視化します。また救護班診察時の標準様式には「災害診療記録2018（J-SPEED様式）」を明確に指定し、J-SPEEDによる症候群サーベイランスと必要救護班数の客観的見積もりにつなげます。",
+        "reviewTip": "避難所位置・規模は「D24H」で把握！救護診察の標準様式は「災害診療記録2018（J-SPEED様式）」を指定。"
+    },
+    {
+        "id": "t6_q4",
+        "teamId": 6,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災後 7時間（業務運営）",
+        "categoryTag": "在宅要医療者（難病・小慢・在宅呼吸器・HOT vs 人工透析）のCP",
+        "situation": "停電・断水エリアにおいて、①「指定難病・小児慢性特定疾病の高度医療的ケア児者（在宅人工呼吸器等）および在宅酸素療法（HOT）患者」と、②「在宅の人工透析患者」の緊急医療アクセス確保が急務となった。",
+        "question": "奈良県保健医療福祉調整本部（県庁カウンターパート）の連携先の組み合わせとして正しいものはどれか？",
+        "choices": [
+            "①在宅難病・小慢の高度医療的ケア児者（在宅人工呼吸器等）・HOT患者は「要医療者支援班（健康推進課）」と連携し、②在宅人工透析患者は「医療支援調整班（地域医療連携課）＋透析災害医療コーディネーター」と連携する。",
+            "①在宅難病・小慢・HOT患者も②在宅人工透析患者も、在宅療養者はすべて一括して「保健支援調整班（健康推進課）」およびDHEATのみを窓口として調整する。",
+            "①在宅人工呼吸器・HOT患者は医療ガス案件として「薬務・衛生班」へ、②在宅人工透析患者は福祉タクシー手配案件として「福祉医療総務班」へそれぞれ単独で引き継ぐ。",
+            "①小児慢性特定疾病の医療的ケア児は【②情報分析・病院支援班】へ差し戻し、②在宅人工透析患者は「要医療者支援班（健康推進課）」が単独で県外透析病院とのマッチングを行う。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑥ 表面【2】（2項目目）・裏面2 対象別情報収集ライン ／ 整理シート大方針",
+        "explanation": "「現状分析と課題・活動方針シート」の大方針第1項にも掲げられている通り、在宅要医療者の医療アクセス確保は最優先事項です。県庁CPは対象別に明確に分かれており、指定難病・小慢の高度医療的ケア児者（在宅人工呼吸器等）・HOTは「要医療者支援班（健康推進課）」、在宅人工透析の通院・移動調整は「医療支援調整班（地域医療連携課）＋透析災害医療Co」と連携します。",
+        "reviewTip": "在宅難病・小慢（在宅人工呼吸器）・HOT＝「要医療者支援班」！在宅人工透析＝「医療支援調整班＋透析災害医療Co」！"
+    },
+    {
+        "id": "t6_q5",
+        "teamId": 6,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災2日目 09:30（業務運営）",
+        "categoryTag": "避難所ラピッドアセスメント（保健支援調整班）・薬局（薬務衛生班）",
+        "situation": "避難所のトイレ・冷暖房・DVT予防・感染症等の環境評価（ラピッドアセスメント）集約と、被災地域の調剤薬局閉局に伴う薬剤供給・モバイルファーマシー調整を進めたい。",
+        "question": "それぞれの県庁カウンターパートおよび連携団体の組み合わせとして正しいものはどれか？",
+        "choices": [
+            "避難所のラピッドアセスメント集約・保健師チーム・JDA-DAT連携は「保健支援調整班（健康推進課）」と連携し、調剤薬局の開局状況・不足薬剤・モバイルファーマシー稼働調整は「薬務・衛生班（薬務・衛生課）・薬剤師会・災害薬事Co」と連携する。",
+            "避難所のラピッドアセスメント集約は「福祉分野担当（医療・介護保険局）」と連携し、調剤薬局およびモバイルファーマシーの稼働調整は【④物資支援班】が医薬品卸協同組合と直接調整する。",
+            "避難所の保健衛生・栄養支援（JDA-DAT）は「要医療者支援班」と連携し、調剤薬局の開局把握および歯科口腔ケア（JDAT）はどちらも「薬務・衛生班」へ一括して要請する。",
+            "避難所アセスメントは市町村防災課のみへ共有して県庁班とは連携せず、モバイルファーマシーは医療車両にあたるため【⑤搬送調整班】のドクターヘリ調整部で配車管理する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑥ 表面【1】（6項目目）・【2】（4・5項目目）・裏面2",
+        "explanation": "対象別の県庁CPとして、指定/臨時避難所・デイ施設・保健師チーム・DHEAT・JDA-DATは「保健支援調整班（健康推進課）」、調剤薬局・モバイルファーマシーは「薬務・衛生班（薬務・衛生課）＋薬剤師会・災害薬事Co」、医科診療所・訪問看護・歯科（JDAT）は「医療支援調整班（地域医療連携課）」と整理されています。",
+        "reviewTip": "避難所衛生・保健師・JDA-DAT＝「保健支援調整班」！調剤薬局・モバイルファーマシー＝「薬務・衛生班＋薬剤師会・薬事Co」！"
+    },
+    {
+        "id": "t6_q6",
+        "teamId": 6,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災2日目 14:00（業務運営）",
+        "categoryTag": "被災地域からのオペ部門パス回し（指揮・搬送・物資）",
+        "situation": "避難所・デイ施設のアセスメントとJ-SPEED集計の結果、①巡回救護班の派遣、②避難所環境に耐ええない要医療者1名の医療介入を伴う緊急避難搬送、③救護所の不足医薬品・環境改善物資の手配が必要となった。",
+        "question": "調整本部内のオペレーション部門へのパス回し先として正しいものはどれか？",
+        "choices": [
+            "①スクリーニング・巡回救護班派遣は【③活動指揮班】（医療支援調整班連携）へ、②医療介入による緊急避難搬送は【③活動指揮班】および【⑤搬送調整班】へ、③物資・不足医薬品は【④物資支援班】へパス回しする。",
+            "①巡回救護班派遣は県医師会リエゾンへ直接依頼し、②医療介入による緊急避難搬送は【⑤搬送調整班】単独へ、③救護所の不足医薬品は【②情報分析・病院支援班】経由で拠点病院から融通させる。",
+            "①スクリーニング派遣は【②情報分析・病院支援班】へ、②避難所からの搬送はすべて地元消防への119番通報のみを指示し、③環境改善物資は共通連絡様式（紙）で統括班へ提出する。",
+            "①・②の人的な介入・搬送案件はすべて【③活動指揮班】単独で車両手配まで完結させ、③不足医薬品と特殊栄養食品（とろみ食等）はすべて【④物資支援班】の『様式1』で薬務・衛生班へ請求する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑥ 表面【2】（7項目目）・裏面3 オペレーション部門へのパス回しマトリクス",
+        "explanation": "情報分析部門である【⑥被災地域支援班】がニーズを評価・見積もりした後は、部隊差配（スクリーニング・救護班）＝【③活動指揮班】、医療介入搬送＝【③活動指揮班】＋【⑤搬送調整班】の両班、物資・医薬品＝【④物資支援班】（※特殊栄養食品は保健支援調整班［JDA-DAT］連携）へ的確にパス回しを行います。",
+        "reviewTip": "地域ニーズのパス回し：救護班/調査＝【③活動指揮】、医療介入搬送＝【③活動指揮＋⑤搬送調整】、物資/薬＝【④物資支援】！"
+    },
+    {
+        "id": "t6_q7",
+        "teamId": 6,
+        "phase": "体制移行・撤収",
+        "timeLabel": "発災4日目（体制移行）",
+        "categoryTag": "地域本部（保健所）・県4班・DHEAT/JMAT等への有機的引継",
+        "situation": "急性期から亜急性期へ移行し、【⑥被災地域支援班】の業務を次期体制へ引き継ぐ。",
+        "question": "整理すべき情報と、引き継ぎ先・移行チームの組み合わせとして正しいものはどれか？",
+        "choices": [
+            "診療所・歯科・薬局・避難所・デイ施設情報および救護班の活動内容と必要数を整理し、「保健医療福祉調整地域本部（保健所）」および県「保健支援調整班・医療支援調整班・要医療者支援班・薬務・衛生班」へ引き継ぎ、DHEAT・JMAT・JDAT・日赤・薬剤師会・JDA-DAT等へ連携移行する。",
+            "指定避難所の傷病者数のみを整理して県庁「統括班」1か所へ一括提出し、デイ施設および在宅要医療者情報は個人情報保護のため消去した上で各市町村の介護保険課へ再調査を委ねる。",
+            "有床・無床診療所の被害リストを【②情報分析・病院支援班】へ戻し、避難所の巡回診療はすべて県内の10拠点病院の外来部門へ引き継いで外部救護班の派遣を終了させる。",
+            "J-SPEED集計システムをDMAT撤収と同時に閉鎖し、以後の避難所支援はすべてDWAT（災害派遣福祉チーム）本部へ一元化して引き継ぐ。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑥ 表面【3】体制移行・撤収（1・2項目目）・裏面1 Phase 4",
+        "explanation": "地域の医療・保健ニーズは亜急性期以降も長く続くため、地元保健所・市町村を中心とする「保健医療福祉調整地域本部（保健所）」および県庁関係4班（保健支援・医療支援・要医療者支援・薬務衛生）へ有機的に引き継ぎ、DHEAT・JMAT・JDAT・日赤・薬剤師会・JDA-DAT等の保健医療福祉活動チームへバトンを渡します。",
+        "reviewTip": "地域支援の撤収引継ぎ＝「保健医療福祉調整地域本部（保健所）」＋県4班（保健・医療・要医療者・薬務）＋DHEAT/JMAT/JDAT/日赤/JDA-DATへ！"
+    },
+    {
+        "id": "t7_q1",
+        "teamId": 7,
+        "phase": "初動立ち上げ",
+        "timeLabel": "発災後 25分（初動）",
+        "categoryTag": "初動病院支援合流・入所施設中心・福祉CP（福祉医療総務班経由）＆DWAT",
+        "situation": "発災直後、【⑦社会福祉施設班】の担当に就いた。初動の最優先行動、当班の対象施設区分、およびカウンターパート・情報集約方法を確認する。",
+        "question": "奈良県Ver3に基づく【⑦社会福祉施設班】の初動ルールとして正しいものはどれか？",
+        "choices": [
+            "病院CSCA確立までは【②情報分析・病院支援班】と合流して病院支援を最優先する。当班は「入所施設（特養・老健・障がい者施設等）」を中心とし（通所［デイ］施設は⑥班所管）、県「福祉分野担当（医療・介護保険局／連絡は福祉医療総務班経由）」・DWAT本部・保健所と連携して情報共有システム・D24Hで被害を集約する。",
+            "発災直後から入所施設・通所（デイ）施設・訪問介護事業所のすべてを当班で一括所管し、県庁の介護保険課へ福祉医療総務班を通さず直接電話して全施設リストのFAX送信を依頼する。",
+            "病院CSCA確立までは【④物資支援班】と合流して紙おむつ・食料備蓄の確保を最優先で行い、社会福祉施設の被害情報はEMISの病院緊急時入力画面を流用して集約する。",
+            "初動期は特別養護老人ホームのみを対象とし（老健・障がい者施設は⑥被災地域支援班所管）、DWAT本部との連携はDMAT撤収時の引き継ぎ段階から開始する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑦ 社会福祉施設班 表面【1】初動立ち上げ（1・4・5・6項目目）",
+        "explanation": "⑥班と同様、病院CSCA確立までは【②情報分析・病院支援班】への合流が★最優先です。またVer3では「入所施設＝⑦社会福祉施設班」「通所（デイ）施設＝⑥被災地域支援班」と明確に区分されています。県庁CPは福祉分野担当（福祉医療部 医療・介護保険局／連絡は福祉医療総務班経由）およびDWAT本部であり、情報共有システム・D24Hで被害を集約します。",
+        "reviewTip": "⑦社会福祉施設班は「入所施設中心」（デイは⑥班）！初動は②病院支援合流、CPは福祉分野担当（福祉医療総務班経由）＋DWAT本部。"
+    },
+    {
+        "id": "t7_q2",
+        "teamId": 7,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災後 5時間（業務運営）",
+        "categoryTag": "病院同様のCSCA確立・安易な全員避難回避と災害関連死防止",
+        "situation": "停電・断水が発生した特別養護老人ホーム（寝たきり・重度認知症を含む入所者80名、建物倒壊危険なし）について、「直ちに全員を近隣の小学校体育館（一般避難所）へ避難させるべきだ」との意見が出た。",
+        "question": "Ver3アクションカードの基本コンセプトと災害関連死防止の考え方に基づく適切な判断はどれか？",
+        "choices": [
+            "高齢者・障がい者は安易な全員避難による環境変化で災害関連死リスクが高まるため、「病院同様の支援体制（CSCA）の確立」を目指し、まず物資補給（電源・水・燃料）＋医療・介護スタッフ介入（嘱託医・巡回診療・災害支援ナース・DWAT等）で最低限環境を確保し、どうしても施設環境に耐ええない方を優先して緊急避難搬送（二次避難）につなげる。",
+            "停電・断水した福祉施設は病院評価群の「0群（場の安全確保不可）」と自動的に同一視し、環境変化リスクにかかわらず奈良県バス協会の大型バスを手配して入所者80名全員を直ちに指定避難所へ移動させる。",
+            "社会福祉施設への電源車・給水車手配は対象外となるため、医療処置の不要な入所者はすべて家族引き取りとし、吸引や酸素が必要な入所者のみを県内10拠点病院へ全員転院入院させる。",
+            "災害関連死を防ぐため施設からの移動はいかなる場合も禁止とし、建物損壊や浸水リスクがある施設でも全員を施設内に留め置いてDWAT派遣のみで乗り切らせる。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑦ 表面【2】（2項目目）・裏面1・2 災害関連死防止のポイント",
+        "explanation": "社会福祉施設支援の基本コンセプトは「病院同様の支援体制（CSCA）の確立」です。要介護高齢者や障がい者を安易に全員避難させると環境激変で災害関連死リスクが高まるため、建物危険がなければ「ライフライン物資補給＋医療・介護スタッフ介入」で最低限環境を確保し、どうしても耐ええない方を優先して二次避難させます。",
+        "reviewTip": "入所施設は「安易な全員避難による災害関連死」を防ぐ！まず物資補給＋医療・介護介入で最低限環境を確保し、耐ええない方を優先搬送。"
+    },
+    {
+        "id": "t7_q3",
+        "teamId": 7,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災後 7時間（業務運営）",
+        "categoryTag": "施設アセスメント3評価軸・現地スクリーニング/診療の活動指揮パス",
+        "situation": "情報共有システム上で被災入所施設が多数上がっており、一部は通信途絶で内部状況が不明、連絡がついた施設でも定時内服薬の枯渇や職員の疲弊が深刻化している。",
+        "question": "支援優先順位を策定する「3つのアセスメント評価軸」と、現地スクリーニング・巡回診療のパス回し先として正しいものはどれか？",
+        "choices": [
+            "「①建物・ライフライン環境」「②入所者の医療・介護ニーズ（吸引・経管栄養・HOT・透析・内服薬枯渇・嘱託医連絡可否等）」「③職員の稼働状況・物資残量」の3軸で評価し、スクリーニング（現地調査）や巡回診療・看護支援派遣は【③活動指揮班】へパスする。",
+            "「①運営法人の規模」「②築年数」「③駅からの距離」の3軸で評価し、通信途絶施設への現地スクリーニングは県庁「福祉医療総務班」へ、巡回診療は県医師会へ【⑦社会福祉施設班】から直接派遣命令を出す。",
+            "「①要介護5の人数」「②給食委託業者の有無」「③非常階段の数」の3軸で評価し、現地スクリーニングや巡回診療チームの派遣調整はすべて【⑥被災地域支援班】へパス回しして統合処理してもらう。",
+            "アセスメントは嘱託医からの報告が上がるまで保留し、内服薬が枯渇した施設へは【④物資支援班】から処方箋なしで医療用医薬品を直接配送させる。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑦ 表面【2】（2〜4・6項目目）・裏面2・3",
+        "explanation": "施設アセスメントは①建物・ライフライン環境、②入所者の医療・介護ニーズ、③職員の稼働状況・物資残量の3軸で総合評価します。通信不通施設の現地スクリーニングや巡回診療・災害支援ナース等の派遣は【③活動指揮班】（医療支援調整班と連携）へパス回しします。",
+        "reviewTip": "施設評価の3軸＝「①建物・ライフライン ②入所者の医療介護ニーズ ③職員稼働・物資残量」！現地調査・巡回診療は【③活動指揮班】へパス。"
+    },
+    {
+        "id": "t7_q4",
+        "teamId": 7,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災2日目 10:30（業務運営）",
+        "categoryTag": "特殊栄養食品（とろみ食・経管栄養剤）＝保健支援調整班（JDA-DAT）",
+        "situation": "被災した介護老人保健施設から「非常用発電機の燃料と飲料水・おむつ」に加えて、「嚥下障害者用の『とろみ食（とろみ調整食品）』と胃ろう入所者用の『経管栄養剤』が枯渇しかけている」と支援要請があった。",
+        "question": "一般物資・ライフラインと「特殊栄養食品（とろみ食・経管栄養剤）」の適切なパス回し・要請先の組み合わせはどれか？",
+        "choices": [
+            "水・燃料・電源・おむつ等のライフライン・一般物資は【④物資支援班】へパスし、とろみ食・経管栄養剤等の「特殊栄養食品」はJDA-DAT（日本栄養士会災害支援チーム）の供給スキームを活用するため県「保健支援調整班」へ要請する。",
+            "水・燃料・電源は【④物資支援班】へパスし、おむつ・とろみ食・経管栄養剤はすべて医療・介護資材として『医薬品等供給要請書（様式1）』に記入して「薬務・衛生班」へ一括請求する。",
+            "社会福祉施設の燃料・水・おむつ・特殊栄養食品は病院支援とは財源が異なるため【④物資支援班】には回さず、すべて「福祉医療総務班」経由で市町村の備蓄倉庫からのみ調達する。",
+            "とろみ食は一般食料として県災対本部（食料班）へ、経管栄養剤は医療麻薬と同枠で災害薬事コーディネーターへそれぞれ個別に発注依頼する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑦ 表面【2】（7項目目）・裏面3 ／ 管理シート[7]",
+        "explanation": "奈良県Ver3の重要連携ルールとして、施設の水・燃料・電源・衛生資材等は【④物資支援班】へパスする一方、「とろみ食・経管栄養剤」などの特殊栄養食品はJDA-DAT（日本栄養士会災害支援チーム）の特殊栄養食品確保・供給スキームを活用するため、所管である県「保健支援調整班」へ連携・要請します。",
+        "reviewTip": "施設の一般物資・燃料・水＝【④物資支援班】！とろみ食・経管栄養剤（特殊栄養食品）＝県「保健支援調整班（JDA-DAT）」へ連携！"
+    },
+    {
+        "id": "t7_q5",
+        "teamId": 7,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災2日目 15:00（業務運営）",
+        "categoryTag": "施設避難搬送・宿泊施設受入れ調整（薬務・衛生班×旅館組合）",
+        "situation": "土砂災害警戒と断水が続く入所施設の要配慮者14名を二次避難させることになった。近隣の福祉施設に空きがないため、「県内の宿泊施設（旅館・ホテル）」への受入れを調整した上で搬送したい。",
+        "question": "要配慮者の「宿泊施設受入れ調整先」と「搬送・医療介入のパス回し先」の組み合わせとして正しいものはどれか？",
+        "choices": [
+            "宿泊施設（県旅館・ホテル生活衛生同業組合）の受入れ調整は県「薬務・衛生班」へ確認・連携し、入所者のADL・デバイス有無を整理した上で【③活動指揮班】および【⑤搬送調整班】へ搬送・介入を要請する。",
+            "宿泊施設の受入れ調整は県「観光局（福祉医療総務班経由）」へ依頼し、病院ではない福祉施設の搬送にはDMATは関われないため施設職員の送迎車のみでピストン輸送させる。",
+            "宿泊施設の受入れ調整は「DWAT本部」が旅館組合と直接契約して手配し、車両手配は【⑤搬送調整班】のみへパスして【③活動指揮班】への搬出・介入要請は行わない。",
+            "宿泊施設は自立歩行できる一般被災者専用であるため要配慮者の受入れ調整は不可とし、全員を県内2か所の医療搬送拠点（SCU）に長期収容する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑦ 表面【2】（8項目目）・裏面3 ／ 管理シート[7]",
+        "explanation": "奈良県庁の組織分掌上、生活衛生同業組合（県旅館・ホテル生活衛生同業組合）との協定窓口は「薬務・衛生班（薬務・衛生課）」が所管しています！そのため要配慮者の宿泊施設受入れは「薬務・衛生班」へ調整し、実際の医療介入・搬出支援・移動手段手配は【③活動指揮班】＋【⑤搬送調整班】へパス回しします。",
+        "reviewTip": "要配慮者の宿泊施設（旅館・ホテル組合）受入れ調整＝県「薬務・衛生班」！搬出・搬送手配＝【③活動指揮班＋⑤搬送調整班】へパス。"
+    },
+    {
+        "id": "t7_q6",
+        "teamId": 7,
+        "phase": "業務運営・調整",
+        "timeLabel": "発災3日目 11:00（業務運営）",
+        "categoryTag": "介護職員応援・DWAT本部・福祉分野担当（福祉医療総務班経由）連携",
+        "situation": "ライフラインは維持されている障がい者・高齢者入所施設で、職員自身の自宅被災により出勤者が半減し、介護力が限界に達している。福祉的支援・介護職員応援を調整したい。",
+        "question": "介護職員の応援派遣・福祉的支援の調整先として正しいものはどれか？",
+        "choices": [
+            "奈良県保健医療福祉調整本部の「福祉分野担当（福祉医療部 医療・介護保険局／連絡は福祉医療総務班経由）」および「DWAT（災害派遣福祉チーム）本部」、老施協・社会福祉協議会と情報共有システムを用いて連携し調整する。",
+            "介護職員の応援派遣も医療救護班と同一枠で県「医療支援調整班」が所管しているため、福祉分野担当やDWAT本部は通さずに【③活動指揮班】からDMATを長期介護要員として派遣する。",
+            "県外のDWAT受援および施設配分はすべて各市町村の社会福祉協議会が単独で行うため、県庁の調整本部では情報共有システムによる集約や介入調整は行わない。",
+            "介護職員不足の施設は一律で「施設閉鎖・全避難」と判定し、介護応援の調整は行わずに【⑤搬送調整班】へ入所者全員の県外搬送を要請する。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑦ 表面【2】（5項目目）・裏面3 パス回しマトリクス",
+        "explanation": "奈良県保健医療福祉調整本部として一体運用される体制のもと、介護職員応援や福祉的支援は「福祉分野担当（福祉医療部 医療・介護保険局／連絡は福祉医療総務班経由）」および「DWAT本部」、老施協・社会福祉協議会と情報共有システムで連携して調整します。",
+        "reviewTip": "介護応援・福祉支援＝「福祉分野担当（医療・介護保険局／福祉医療総務班経由）＋DWAT本部＋老施協・社協」と情報共有システムで連携！"
+    },
+    {
+        "id": "t7_q7",
+        "teamId": 7,
+        "phase": "体制移行・撤収",
+        "timeLabel": "発災4日目（体制移行）",
+        "categoryTag": "地域本部（保健所）・福祉分野担当・DWAT等への体制移行",
+        "situation": "超急性期・急性期の危機介入が落ち着き、【⑦社会福祉施設班】の業務を次期体制へ引き継ぐフェーズとなった。",
+        "question": "撤収時の取りまとめと引き継ぎ先・移行チームとして正しいものはどれか？",
+        "choices": [
+            "施設被災情報・支援内容・必要支援チーム数を整理し、「保健医療福祉調整地域本部（保健所）」および「奈良県保健医療福祉調整本部 福祉分野担当（福祉医療総務班経由）」へ引き継ぎ、DHEAT・日赤・災害支援ナース・DWAT・介護福祉関係団体へ連携移行する。",
+            "入所施設の支援リストをすべて「医療支援調整班」単独へ引き継ぎ、保健医療福祉調整地域本部（保健所）は医療機関と避難所のみを扱うため福祉施設情報は移管しない。",
+            "DMAT撤収と同時に県庁内の福祉施設調整機能も終了させ、以後は各施設と平時の介護保険指定事業者間での個別応援協定のみへ戻す。",
+            "施設情報の引き継ぎ先は「要医療者支援班（健康推進課）」のみとし、DWATや災害支援ナースの活動調整は各施設の嘱託医へ直接引き継ぐ。"
+        ],
+        "correctIndex": 0,
+        "ver3Ref": "カード⑦ 表面【3】体制移行・撤収（1・2項目目）",
+        "explanation": "社会福祉施設の支援ニーズは中長期にわたるため、保健所・市町村を中心とする「保健医療福祉調整地域本部（保健所）」および県「福祉分野担当（福祉医療総務班経由）」へ丁寧に引き継ぎ、DHEAT・日赤・災害支援ナース・DWAT・介護福祉関係団体へ有機的に移行します。",
+        "reviewTip": "福祉施設班の撤収引継ぎ＝「保健医療福祉調整地域本部（保健所）＋福祉分野担当（福祉医療総務班経由）」およびDWAT・災害支援ナース・DHEAT等へ！"
+    }
+];
+
+  // =========================================================================
+  // 3. モードB クロノロ仕分け・パス回し設問プール（全24件）
+  // =========================================================================
+  const CHRONO_POOL = [
+    {
+      id: 'c01',
+      recvTime: '発災後 40分（09:10 受信）',
+      sender: '発信：活動指揮班リーダー（本部内連絡）',
+      memo: '「奈良市・郡山・中和吉野の3つの活動拠点本部の設置場所と統括DMAT本部長が正式決定した。本部内の組織図・人員マップも完成したので、EMISの『本部体制管理』編集と活拠のEMIS登録（箱作り）・組織図アップロードをお願いしたい」',
+      correctTeamId: 2,
+      correctUrgency: '中',
+      categoryTag: 'EMIS登録・箱作りの情報分析班一元化',
+      ver3Ref: 'カード①・②・③ 表面【1】初動立ち上げ ／ 管理シート[1]',
+      explanation: '奈良県Ver3では、EMISの「本部体制管理」編集、活動拠点本部のEMIS登録（箱作り）、指揮系統図・本部内組織図・連絡先一覧のアップロードはすべて【②情報分析・病院支援班】へ一元化されています。初動の基盤整備タスクとして優先調整（緊急度：中）で処理します。',
+      reviewTip: 'EMISの本部体制管理編集・活拠の箱作り・組織図アップロードはすべて【②情報分析・病院支援班】へ一元化（緊急度：中）！'
+    },
+    {
+      id: 'c02',
+      recvTime: '発災後 2時間15分（10:45 受信）',
+      sender: '発信：中和吉野活動拠点本部（衛星電話・至急）',
+      memo: '「五條以南の国道168号・169号・309号が土砂崩落で全面寸断！南和のⅠ群病院にいる人工呼吸器装着の重症患者2名を管轄外へ緊急搬出したい（国道425号は大型車進入不可）。空路への切り替えとヘリ手配を至急お願いしたい！」',
+      correctTeamId: 5,
+      correctUrgency: '高',
+      categoryTag: '国道168/169/309寸断時のヘリ空路切替',
+      ver3Ref: 'カード⑤ 表面【1】【2】・裏面1 山間部空路切替 ／ 管理シート[6]',
+      explanation: '国道168/169/309号寸断時は南和陸路進入を止め（国道425号は大型車進入不可）、直ちに空路へ切り替えます。人工呼吸器装着の重症患者緊急搬出であり、【⑤搬送調整班】（ドクターヘリ調整部・重症患者搬送ホットライン）へ緊急度「高」で即時パスします。',
+      reviewTip: 'R168/169/309寸断＋重症患者搬出＝【⑤搬送調整班】へ即時パス（緊急度：高）！空路へ切り替える（R425は大型不可）。'
+    },
+    {
+      id: 'c03',
+      recvTime: '発災後 3時間05分（11:35 受信）',
+      sender: '発信：情報分析・病院支援班（本部内パス）',
+      memo: '「郡山保健所管轄のA病院（籠城方針・人工呼吸器7台稼働中）から、非常用発電機のA重油（LSA）残量が残り18時間（1日以下）との報告！病院長の『公助同意』、8桁施設番号、14KLローリー進入幅は確認済み。至急手配を！」',
+      correctTeamId: 4,
+      correctUrgency: '高',
+      categoryTag: '協定先・エネ庁燃料要請と公助同意（燃料1日以下）',
+      ver3Ref: 'カード④ 表面【2】（2・3・5項目目）・裏面3 ①非常用発電機燃料',
+      explanation: '「燃料1日以下」かつ「人工呼吸器5台以上」は物資補給の最優先対象です。公助同意・8桁施設番号・ローリー進入上限も揃っているため、【④物資支援班】へ緊急度「高」で回し、奈良県石油商業組合またはエネ庁『燃料調整シート』で直ちに手配を開始します。',
+      reviewTip: '燃料1日以下＋呼吸器5台以上（公助同意済）＝【④物資支援班】で最優先手配（緊急度：高）！'
+    },
+    {
+      id: 'c04',
+      recvTime: '発災後 3時間40分（12:10 受信）',
+      sender: '発信：中和吉野活動拠点本部（JOIN緊急連絡）',
+      memo: '「維持透析患者45名を抱えるB病院が断水により貯水槽残量が危機的！現地DMATにより『受水槽および院内配管の破損なし・給水車の直結給水可（ホース15m）』と確認済み。水道局への緊急給水車手配をお願いしたい！」',
+      correctTeamId: 4,
+      correctUrgency: '高',
+      categoryTag: '断水時の受水槽・院内配管確認と透析給水',
+      ver3Ref: 'カード④ 表面【2】（2・7項目目）・裏面3 ②給水（給水車）',
+      explanation: '「透析施設の水（透析機器あり）」は最優先5条件の1つです。給水手配で最優先となる「受水槽・院内配管の破損有無と直結可否」も確認済みのため、【④物資支援班】へ緊急度「高」でパスし、県・市町村水道局へ直ちに給水車を調整依頼します。',
+      reviewTip: '透析病院の断水（受水槽・配管破損なし確認済）＝【④物資支援班】へ最優先パス（緊急度：高）！'
+    },
+    {
+      id: 'c05',
+      recvTime: '発災後 4時間10分（12:40 受信）',
+      sender: '発信：奈良市活動拠点本部（電話SOS）',
+      memo: '「奈良市内のC病院（人工呼吸器4台稼働）で定置式液化酸素（CE）の残量が1日以下となった！協定先への医療ガス緊急配送と、近隣の医療搬送拠点（SCU）備蓄ボンベの活用確認を至急お願いしたい！」',
+      correctTeamId: 4,
+      correctUrgency: '高',
+      categoryTag: '協定先（JIMGA奈良県支部）への医療ガス酸素要請',
+      ver3Ref: 'カード④ 表面【2】（2・8項目目）・裏面3 ④医療ガス',
+      explanation: '「酸素残量1日以下＋人工呼吸器」は生命直結の最優先補給条件です。【④物資支援班】へ緊急度「高」でパスし、『医薬品等供給要請書（様式1）』（ガス単独1枚）にて薬務・衛生班経由で日本産業・医療ガス協会（JIMGA）奈良県支部へ緊急手配します（医療搬送拠点［SCU］の備蓄酸素ボンベ活用も確認）。',
+      reviewTip: '酸素残量1日以下＋人工呼吸器＝【④物資支援班】へ即時パス（緊急度：高）！薬務・衛生班→JIMGA奈良県支部へ要請。'
+    },
+    {
+      id: 'c06',
+      recvTime: '発災後 2時間30分（11:00 受信）',
+      sender: '発信：情報分析・病院支援班（本部内パス）',
+      memo: '「震度6強地域にある一般病院2院（事前リストで耐震性無・自家発無に該当）が、EMIS未入力かつ固定電話・災害時優先電話とも完全に不通！直ちにDMATを現地へ派遣し、病院の安否とライフラインを確認してほしい！」',
+      correctTeamId: 3,
+      correctUrgency: '高',
+      categoryTag: 'EMIS未入力・通信途絶病院へのDMAT調査派遣',
+      ver3Ref: 'カード② 表面【2】（4項目目）／ カード③ 裏面2 部隊派遣要請マトリクス',
+      explanation: '震度6強地域で耐震性無・自家発無の病院が通信途絶している場合、倒壊や電源喪失（0・Ⅰ群）の恐れが極めて高いため、緊急度「高」で【③活動指揮班】へパスし、管轄活拠または直轄でDMAT調査派遣を即時差配します。',
+      reviewTip: '震度6強＋EMIS未入力・電話不通病院の現地調査派遣＝【③活動指揮班】へ即時パス（緊急度：高）！'
+    },
+    {
+      id: 'c07',
+      recvTime: '発災後 4時間50分（13:20 受信）',
+      sender: '発信：市町村災害対策本部（福祉医療総務班経由）',
+      memo: '「市内の通所介護事業所（デイサービス施設）3か所に、道路損壊で自宅へ帰れなくなった高齢者24名と職員が待機している。保健所・市町村と連携したデイ施設の状況整理と支援体制の調整をお願いしたい」',
+      correctTeamId: 6,
+      correctUrgency: '中',
+      categoryTag: 'デイ施設（通所施設）の⑥被災地域支援班への統一',
+      ver3Ref: 'カード⑥ 表面【1】（8項目目）・裏面2 ／ カード⑦ 表面【1】（5項目目）',
+      explanation: 'ひっかけ注意！奈良県Ver3では「デイ施設（通所施設）は⑦社会福祉施設班ではなく【⑥被災地域支援班】に統一」されています（⑦班は特養・老健等の入所施設中心）。生命直結の急性増悪報告ではないため優先調整（緊急度：中）として⑥班で保健支援調整班・保健所と調整します。',
+      reviewTip: 'デイ施設（通所施設）は【⑥被災地域支援班】の所管！（⑦福祉施設班は入所施設中心）。緊急度：中。'
+    },
+    {
+      id: 'c08',
+      recvTime: '発災後 5時間20分（13:50 受信）',
+      sender: '発信：福祉医療総務班（県庁内連絡）',
+      memo: '「特別養護老人ホーム『〇〇苑』（入所者85名・喀痰吸引6名）で停電と職員不足が発生している。DWAT本部および情報共有システムのデータと照合し、施設存続（籠城支援）か二次避難かのアセスメントと支援優先順位付けをお願いしたい」',
+      correctTeamId: 7,
+      correctUrgency: '中',
+      categoryTag: '入所福祉施設のCSCA評価・DWAT連携',
+      ver3Ref: 'カード⑦ 表面【1】【2】・裏面1・2',
+      explanation: '特別養護老人ホームなどの「入所施設」は【⑦社会福祉施設班】が担当します。福祉分野担当（福祉医療総務班経由）・DWAT本部と情報共有システムで連携し、3評価軸に基づき施設存続か避難かのアセスメントを進めます（緊急度：中）。',
+      reviewTip: '特養・老健・障がい者等の「入所施設」評価・DWAT連携＝【⑦社会福祉施設班】（緊急度：中）！'
+    },
+    {
+      id: 'c09',
+      recvTime: '発災後 1時間40分（10:10 受信）',
+      sender: '発信：調整本部長指示（本部内連絡）',
+      memo: '「県内の医療搬送拠点（SCU）として奈良県営競輪場と県立橿原運動公園の運用準備に入る。同格10拠点病院のヘリポート可否を踏まえ、県全体の『緊急避難搬送フロー図』を作成して掲示せよ（※域外SCU具体名は記載しないこと）」',
+      correctTeamId: 5,
+      correctUrgency: '中',
+      categoryTag: '医療搬送拠点(SCU)表記統一・域外SCU不記載・搬送フロー図',
+      ver3Ref: 'カード⑤ 表面【1】（6・10項目目）・裏面1 ／ 管理シート[6]',
+      explanation: '県内医療搬送拠点（SCU）（奈良県営競輪場・県立橿原運動公園）の運用把握と、県全体の「緊急避難搬送フロー図」策定は【⑤搬送調整班】の重要初動業務です（域外SCUの事前具体名は不記載）。計画・フロー構築フェーズとして緊急度「中」で対応します。',
+      reviewTip: '医療搬送拠点(SCU)把握＆緊急避難搬送フロー図作成＝【⑤搬送調整班】（緊急度：中）！域外SCU具体名は書かない。'
+    },
+    {
+      id: 'c10',
+      recvTime: '発災後 6時間00分（14:30 受信）',
+      sender: '発信：一般団体からの照会（福祉医療総務班経由）',
+      memo: '「被災家屋の片付けボランティアの募集時期と、ペット用ケージの寄付受付窓口について教えてほしいとの照会メモがDMAT調整本部に回ってきた。DMAT調整本部の所管外案件として所定ルールで回付処理をお願いしたい」',
+      correctTeamId: 1,
+      correctUrgency: '低',
+      categoryTag: '所管外案件の共通連絡様式（紙）による統括班提出',
+      ver3Ref: 'カード① 表面【2】（2項目目）・裏面2 県庁内連携ルール',
+      explanation: 'DMAT調整本部の所管外・対応困難な案件は、【①本部長・本部長補佐】の統括管理のもと、「共通連絡様式（紙）」と共通電子クロノロに記録し、奈良県保健医療福祉調整本部「統括班」へ提出するルールです。生命緊急性はないため緊急度「低」です。',
+      reviewTip: '所管外案件の処理＝【①本部長・補佐】のもと「共通連絡様式（紙）＋電子クロノロ」で統括班へ提出（緊急度：低）！'
+    },
+    {
+      id: 'c11',
+      recvTime: '発災後 6時間30分（15:00 受信）',
+      sender: '発信：奈良市活動拠点本部（定時連絡）',
+      memo: '「管内の一般病院5院について電話確認が完了し、全院とも建物被害・停電・断水なし。EMIS入力も完了し『評価群：Ⅲ群』『大方針：通常運用・病床拡張』『支援ステータス：支援不要』で確定したため、管理シート[2]の概況表へ反映願う」',
+      correctTeamId: 2,
+      correctUrgency: '低',
+      categoryTag: '保健所管轄別EMIS概況（Ⅲ群・支援不要）の定時更新',
+      ver3Ref: 'カード② 表面【1】【2】 ／ 管理シート[2]',
+      explanation: '保健所管轄別のEMIS概況（評価群Ⅲ群、大方針：通常運用・病床拡張、支援不要数）の集計・更新は【②情報分析・病院支援班】が担当します。被害なし・支援不要の確定報告であるため緊急度「低」（定時集計・記録）となります。',
+      reviewTip: 'Ⅲ群・通常運用・支援不要のEMIS概況反映＝【②情報分析・病院支援班】（緊急度：低）！'
+    },
+    {
+      id: 'c12',
+      recvTime: '発災後 4時間20分（12:50 受信）',
+      sender: '発信：搬送調整班リーダー（本部内パス）',
+      memo: '「県立橿原運動公園の医療搬送拠点（SCU）の運営要員と、これから病院避難を開始するD病院での患者搬出支援・車両同乗DMAT（計4隊）をTTT分として確保し、現地へ投入指示を出してほしい」',
+      correctTeamId: 3,
+      correctUrgency: '中',
+      categoryTag: '搬出支援・医療搬送拠点(SCU)運営要員の部隊差配',
+      ver3Ref: 'カード③ 表面【2】（10項目目）・裏面2 部隊派遣要請マトリクス',
+      explanation: '【⑤搬送調整班】から要請された医療搬送拠点（SCU）運営要員や搬出・付添DMATをTTT分として算定・確保し、部隊へ活動指示票（Ver4.0）を用いて投入指示を出すのは【③活動指揮班】の業務です（緊急度：中）。',
+      reviewTip: '医療搬送拠点(SCU)運営要員・搬出同乗DMATの部隊差配＝【③活動指揮班】（緊急度：中）！'
+    },
+    {
+      id: 'c13',
+      recvTime: '発災後 3時間50分（12:20 受信）',
+      sender: '発信：吉野保健所五條出張所（地域本部・緊急連絡）',
+      memo: '「停電が続く南和西部エリアで、在宅人工呼吸器を装着している小児慢性特定疾病の高度医療的ケア児2名の外部バッテリー残量が残りわずかとなっている！県庁カウンターパート（要医療者支援班）と連携し、緊急医療・電源アクセス確保を！」',
+      correctTeamId: 6,
+      correctUrgency: '高',
+      categoryTag: '在宅人工呼吸器（難病・小慢）の緊急医療アクセス確保',
+      ver3Ref: 'カード⑥ 表面【2】（2項目目）・裏面2 対象別情報収集ライン',
+      explanation: '在宅の指定難病・小児慢性特定疾病の高度医療的ケア児者（在宅人工呼吸器等）のバッテリー枯渇は生命直結の危機（緊急度：高）です！【⑥被災地域支援班】が受け、県庁CP「要医療者支援班（健康推進課）」および必要時【③活動指揮班】【⑤搬送調整班】と即時連携します。',
+      reviewTip: '在宅人工呼吸器児者（難病・小慢）・HOTのバッテリー/酸素危機＝【⑥被災地域支援班】（CP：要医療者支援班・緊急度：高）！'
+    },
+    {
+      id: 'c14',
+      recvTime: '発災後 7時間10分（15:40 受信）',
+      sender: '発信：災害薬事コーディネーター（本部内リエゾン）',
+      memo: '「拠点病院2院と救護所から外傷用医薬品・輸液セット・血液製剤の供給要請がまとまった。『医薬品等供給要請書（様式1）』を搬入先別・品目区分別に1枚ずつ作成し、薬務・衛生班（FAX:0742-XX-XXXX）へ提出して調達を進めたい」',
+      correctTeamId: 4,
+      correctUrgency: '中',
+      categoryTag: '医薬品等供給要請書（様式1）作成・薬務衛生班提出',
+      ver3Ref: 'カード④ 表面【2】（9項目目）・裏面3 ⑤医薬品・医療資材・血液製剤',
+      explanation: '災害薬事Coと連携し、『医薬品等供給要請書（様式1）』を搬入先ごと・品目区分（医薬品／医療ガス／血液製剤）ごとに1枚ずつ作成して薬務・衛生班（FAX:0742-XX-XXXX）へ提出するのは【④物資支援班】の業務です（緊急度：中）。',
+      reviewTip: '『様式1』による医薬品・資材・血液製剤の調達調整＝【④物資支援班】（薬務・衛生班FAX:0742-XX-XXXX・緊急度：中）！'
+    },
+    {
+      id: 'c15',
+      recvTime: '発災2日目 11:20 受信',
+      sender: '発信：中和保健所（地域本部・施設担当）',
+      memo: '「断水と建物一部損壊で環境維持が難しくなった高齢者入所施設の要介護者12名を二次避難させたい。県内の旅館・ホテル（宿泊施設）での受入れ可否を薬務・衛生班へ確認し、搬送班等へのパスに向けたADL整理をお願いしたい」',
+      correctTeamId: 7,
+      correctUrgency: '中',
+      categoryTag: '入所施設の二次避難調整・宿泊施設受入（薬務・衛生班）',
+      ver3Ref: 'カード⑦ 表面【2】（8項目目）・裏面3',
+      explanation: '入所施設の二次避難において、入所者のADL・デバイス有無を整理し、宿泊施設受入れ（薬務・衛生班×旅館組合）を確認した上で活動指揮班・搬送調整班へつなぐのは【⑦社会福祉施設班】の役割です（緊急度：中）。',
+      reviewTip: '入所施設の二次避難アセスメント＆宿泊施設受入確認（薬務・衛生班連携）＝【⑦社会福祉施設班】（緊急度：中）！'
+    },
+    {
+      id: 'c16',
+      recvTime: '発災後 2時間20分（10:50 受信）',
+      sender: '発信：奈良県保健医療福祉調整本部 統括班（庁内連絡）',
+      memo: '「11:00より統括班主催の『連絡調整会議』を開催する。あわせて、県保健医療福祉調整本部とDMAT調整本部の間で病院照会業務の重複が起きかけているため、両本部の業務分担の調整と活動大方針の共有をお願いしたい」',
+      correctTeamId: 1,
+      correctUrgency: '中',
+      categoryTag: '連絡調整会議出席・両本部の業務重複防止調整',
+      ver3Ref: 'カード① 表面【2】（2・3・5項目目）',
+      explanation: '統括班主催の「連絡調整会議」への出席、奈良県保健医療福祉調整本部とDMAT調整本部の業務重複防止調整、および被災地域全体の活動大方針の決定・周知は【①本部長・本部長補佐】の重要役割です（緊急度：中）。',
+      reviewTip: '連絡調整会議への出席・県保健医療福祉調整本部との業務重複調整＝【①本部長・補佐】（緊急度：中）！'
+    },
+    {
+      id: 'c17',
+      recvTime: '発災後 4時間30分（13:00 受信）',
+      sender: '発信：郡山活動拠点本部（JOIN報告）',
+      memo: '「奈良県西和医療センターを含む管内3拠点病院（近畿大奈良・西和医療C・天理よろづ）の最新空床数とヘリポート可否が更新された。また管内の一般病院1院で『評価群：Ⅲ群』なのに『大方針：全避難』という矛盾入力が見つかったため確認中」',
+      correctTeamId: 2,
+      correctUrgency: '中',
+      categoryTag: '同格10拠点病院の空床/ヘリポート更新・EMIS矛盾病院確認',
+      ver3Ref: 'カード② 表面【2】（6・7項目目）',
+      explanation: '同格10拠点病院（西和医療C・宇陀市立含む）の空床・ヘリポート使用可否を随時更新して搬送調整班へ提供すること、およびEMISの評価群と大方針に矛盾がある病院をピックアップして活拠へ確認依頼することは【②情報分析・病院支援班】の業務です（緊急度：中）。',
+      reviewTip: '同格10拠点病院の空床/ヘリポート集約・EMIS矛盾病院のチェック＝【②情報分析・病院支援班】（緊急度：中）！'
+    },
+    {
+      id: 'c18',
+      recvTime: '発災後 5時間05分（13:35 受信）',
+      sender: '発信：情報分析・病院支援班（緊急パス回し）',
+      memo: '「柱に亀裂が入ったE病院（0群・入院80名、うち人工呼吸器3名・維持透析10名・寝台用EV停止）が『避難決心：済』かつ活拠より『管轄内対応：不可』と確定！医療搬送カルテ添付の上、管轄外・県外への緊急病院避難マッチングを至急頼む！」',
+      correctTeamId: 5,
+      correctUrgency: '高',
+      categoryTag: '0群・管轄内対応不可病院の緊急病院避難マッチング',
+      ver3Ref: 'カード⑤ 表面【2】（2・3・6項目目） ／ 管理シート[3]',
+      explanation: '場の安全確保が困難な「0群」病院で「避難決心：済」かつ「管轄内対応：不可」が確定した緊急病院避難事案です！【⑤搬送調整班】へ緊急度「高」で即時パスし、災害医療Coを補助して搬送優先順位決定と広域マッチングを実施します。',
+      reviewTip: '0群（建物危険）＋避難決心済＋管轄内対応不可＝【⑤搬送調整班】へ即時パス（緊急度：高）！'
+    },
+    {
+      id: 'c19',
+      recvTime: '発災3日目 16:00 受信',
+      sender: '発信：県外参集1次隊DMAT（本部受付窓口）',
+      memo: '「発災初日から48時間活動した1次隊3チームが後続隊への現地引継ぎを終え、帰還前に本部受付へ立ち寄った。活動終了に伴うEMIS活動状況ステータスの確認と、活動報告書（引継書）の受領チェックをお願いしたい」',
+      correctTeamId: 3,
+      correctUrgency: '低',
+      categoryTag: '1次隊交代・EMISステータスと活動報告書確認',
+      ver3Ref: 'カード③ 表面【2】（9項目目）・【3】（1項目目）',
+      explanation: '活動終了チームのEMISステータス確認および活動報告書（引継書）の提出状況確認は【③活動指揮班】が担当します。現地引継ぎ完了後の帰還手続・記録確認であるため緊急度「低」で確実に処理します。',
+      reviewTip: '活動終了DMATのEMISステータス・活動報告書（引継書）確認＝【③活動指揮班】（緊急度：低）！'
+    },
+    {
+      id: 'c20',
+      recvTime: '発災2日目 16:20 受信',
+      sender: '発信：保健支援調整班・日赤Coチーム（合同連絡）',
+      memo: '「管内の指定・臨時避難所から本日の『災害診療記録2018（J-SPEED様式）』集計データが上がってきた。急性呼吸器感染症とDVTリスクが増加傾向にあるため、明日の必要医療救護班数の見積もりと活動方針案の作成をお願いしたい」',
+      correctTeamId: 6,
+      correctUrgency: '中',
+      categoryTag: '災害診療記録2018（J-SPEED）分析と必要救護班数見積',
+      ver3Ref: 'カード⑥ 表面【2】（6項目目）・裏面1 Phase 3',
+      explanation: '災害診療記録2018（J-SPEED）の集計結果を分析し、活動方針策定と必要医療救護班数の見積もりを行うのは【⑥被災地域支援班】の業務です（見積もり後、派遣調整は③活動指揮班へパス）。翌日計画に向けた優先業務として緊急度「中」です。',
+      reviewTip: '災害診療記録2018（J-SPEED）分析と必要救護班数の見積もり＝【⑥被災地域支援班】（緊急度：中）！'
+    },
+    {
+      id: 'c21',
+      recvTime: '発災2日目 09:15 受信',
+      sender: '発信：重度障がい者・高齢者入所施設（電話SOS）',
+      memo: '「道路寸断で委託業者の納品が止まり、胃ろう・嚥下障害の入所者22名分の『経管栄養剤』と『とろみ調整食品』が本日夕方で完全に枯渇する！誤嚥・脱水による生命危機のため、特殊栄養食品の緊急確保を至急調整してほしい！」',
+      correctTeamId: 7,
+      correctUrgency: '高',
+      categoryTag: '入所施設の特殊栄養食品枯渇危機（JDA-DAT連携）',
+      ver3Ref: 'カード⑦ 表面【2】（7項目目）・裏面3 ／ 管理シート[7]',
+      explanation: '入所施設における経管栄養剤・とろみ食の本日の枯渇は22名の生命・誤嚥に直結する緊急事態（緊急度：高）です！【⑦社会福祉施設班】が直ちに受け、特殊栄養食品を所管する県「保健支援調整班（JDA-DAT）」へ緊急連携要請します。',
+      reviewTip: '入所施設の「とろみ食・経管栄養剤」当日枯渇SOS＝【⑦社会福祉施設班】から県「保健支援調整班(JDA-DAT)」へ緊急連携（緊急度：高）！'
+    },
+    {
+      id: 'c22',
+      recvTime: '発災2日目 15:30 受信',
+      sender: '発信：奈良県石油商業組合（配送完了連絡）',
+      memo: '「午前中にご依頼いただいたF病院への軽油4KL（ローリー給油）について、15:20に現地地下タンクへの給油が無事完了し、病院施設課の受領確認も取れました。進捗管理表の完了時刻記入とEMIS消し込みをお願いします」',
+      correctTeamId: 4,
+      correctUrgency: '低',
+      categoryTag: '燃料調整進捗管理表の完了確認時刻記録・EMIS消し込み',
+      ver3Ref: 'カード④ 表面【2】（11項目目）・裏面2 ／ 管理シート[5]',
+      explanation: '給油完了後の「完了確認時刻」の記録および燃料調整進捗管理表・EMISの消し込みは【④物資支援班】が担当します。既に現地給油が無事終了した事後報告であるため緊急度「低」です。',
+      reviewTip: '補給完了報告の時刻記録・進捗表/EMIS消し込み＝【④物資支援班】（緊急度：低）！'
+    },
+    {
+      id: 'c23',
+      recvTime: '発災後 1時間05分（09:35 受信）',
+      sender: '発信：中和・吉野方面 先遣DMAT（緊急無線）',
+      memo: '「激甚被災した中和・吉野管轄で先行の非統括DMATが暫定的に活動拠点本部を立ち上げていたが、ただいま統括DMAT登録者が現地へ到着した！正式な活動拠点本部の設置承認と、統括DMATへの本部長権限委譲・指名決裁を至急お願いしたい！」',
+      correctTeamId: 1,
+      correctUrgency: '高',
+      categoryTag: '活動拠点本部の設置決定と統括DMAT本部長指名決裁',
+      ver3Ref: 'カード① 表面【1】（12項目目）・裏面1 第一目標',
+      explanation: '活動拠点本部の設置決定および本部長の正式指名（非統括者立上げ後の統括DMAT登録者への権限委譲含む）は、激甚被災地の指揮権（Command）確立に直結する【①本部長・本部長補佐】の最優先決裁事項（緊急度：高）です！',
+      reviewTip: '活拠の設置決定・統括DMAT本部長への権限委譲と指名決裁＝【①本部長・補佐】（緊急度：高）！'
+    },
+    {
+      id: 'c24',
+      recvTime: '発災2日目 17:40 受信',
+      sender: '発信：DMAT事務局（メール連絡）',
+      memo: '「明日以降の広域受入れ予備枠として、隣接府県の『集中搬送拠点』3か所の名称・所在地・ヘリパッド有無・担当者連絡先一覧が送られてきた。管理シート[6]の集中搬送拠点リストへの転記・整理をお願いしたい」',
+      correctTeamId: 5,
+      correctUrgency: '低',
+      categoryTag: '隣接府県「集中搬送拠点」リストの整理',
+      ver3Ref: 'カード⑤ 表面【2】（5項目目） ／ 管理シート[6]',
+      explanation: '隣接府県の「集中搬送拠点」の場所・受入可能数・ヘリパッド有無・連絡先を管理シート[6]へリスト化するのは【⑤搬送調整班】の業務です。翌日以降の予備枠情報の転記整理であるため緊急度「低」です。',
+      reviewTip: '隣接府県「集中搬送拠点」予備情報のリスト転記＝【⑤搬送調整班】（緊急度：低）！'
+    }
+  ];
+
+  // =========================================================================
+  // 4. 学習履歴（localStorage）管理
+  // =========================================================================
+  const STORAGE_KEY = 'nara_dmat_ver3_sim_stats_v1';
+
+  function loadStats() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { modeABestByTeam: {}, modeBBestScore: 0, modeBBestRank: '-' };
+      const parsed = JSON.parse(raw);
+      return {
+        modeABestByTeam: parsed.modeABestByTeam || {},
+        modeBBestScore: parsed.modeBBestScore || 0,
+        modeBBestRank: parsed.modeBBestRank || '-'
+      };
+    } catch (e) {
+      return { modeABestByTeam: {}, modeBBestScore: 0, modeBBestRank: '-' };
+    }
+  }
+
+  function saveStats(stats) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+    } catch (e) {
+      // ignore storage quota / private mode errors
+    }
+  }
+
+  let userStats = loadStats();
+
+  // =========================================================================
+  // 5. ユーティリティ関数
+  // =========================================================================
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getTeamById(id) {
+    return TEAMS.find(function(t) { return t.id === id; }) || TEAMS[0];
+  }
+
+  function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(function(el) {
+      el.classList.remove('active');
+    });
+    const target = document.getElementById(screenId);
+    if (target) target.classList.add('active');
+
+    const topNavHomeBtn = document.getElementById('topNavHomeBtn');
+    if (screenId === 'screen-home') {
+      topNavHomeBtn.style.display = 'none';
+      updateHomeStatsUI();
+    } else {
+      topNavHomeBtn.style.display = 'inline-flex';
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // =========================================================================
+  // 6. ホーム画面＆班選択画面の描画
+  // =========================================================================
+  function updateHomeStatsUI() {
+    const bestMap = userStats.modeABestByTeam || {};
+    let clearedCount = 0;
+    let sumPct = 0;
+    let playedTeams = 0;
+
+    TEAMS.forEach(function(t) {
+      const val = bestMap[t.id];
+      if (typeof val === 'number') {
+        playedTeams++;
+        sumPct += val;
+        if (val >= 80) clearedCount++;
+      }
+    });
+
+    document.getElementById('statClearedTeams').textContent = clearedCount + ' / 7 班';
+    document.getElementById('statModeAAvg').textContent = playedTeams > 0 ? Math.round(sumPct / playedTeams) + '%' : '--%';
+    document.getElementById('statModeBBest').textContent = (userStats.modeBBestScore || 0) + ' pt';
+    document.getElementById('statModeBRank').textContent = userStats.modeBBestRank || '-';
+  }
+
+  function renderTeamSelectionCards() {
+    const container = document.getElementById('teamCardsContainer');
+    container.innerHTML = '';
+    const bestMap = userStats.modeABestByTeam || {};
+
+    TEAMS.forEach(function(team) {
+      const bestPct = bestMap[team.id];
+      const isCleared = typeof bestPct === 'number' && bestPct >= 80;
+      const statusText = typeof bestPct === 'number'
+        ? (isCleared ? '習得済（最高 ' + bestPct + '%）' : '挑戦済（最高 ' + bestPct + '%）')
+        : '未挑戦（全7問）';
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'team-card';
+      card.style.setProperty('--team-color', team.color);
+      card.style.setProperty('--team-soft', team.soft);
+      card.style.setProperty('--team-mid', team.mid);
+      card.setAttribute('data-team-id', String(team.id));
+
+      const kwHtml = team.keywords.map(function(kw) {
+        return '<span class="tc-kw">' + escapeHtml(kw) + '</span>';
+      }).join('');
+
+      card.innerHTML =
+        '<div class="tc-top">' +
+          '<span class="tc-num">カード ' + escapeHtml(team.code) + '</span>' +
+          '<span class="tc-status ' + (isCleared ? 'cleared' : '') + '">' + escapeHtml(statusText) + '</span>' +
+        '</div>' +
+        '<h3 class="tc-name">' + escapeHtml(team.fullName) + '</h3>' +
+        '<div class="tc-cp">' + escapeHtml(team.cp) + '</div>' +
+        '<div class="tc-keywords">' + kwHtml + '</div>' +
+        '<div class="tc-footer">' +
+          '<span>初動 ➡ 業務運営 ➡ 体制移行（7問）</span>' +
+          '<span>開始 ▶</span>' +
+        '</div>';
+
+      card.addEventListener('click', function() {
+        startModeATeam(team.id);
+      });
+      container.appendChild(card);
+    });
+  }
+
+  // =========================================================================
+  // 7. モードA（班別・状況付与シミュレーション）ロジック
+  // =========================================================================
+  let modeAState = {
+    modeType: 'team', // 'team' | 'cross' | 'retry'
+    teamId: 1,
+    titleLabel: '',
+    questions: [],
+    currentIndex: 0,
+    answered: false,
+    records: []
+  };
+
+  function prepareModeAQuestion(q) {
+    // 選択肢をシャッフルして丸暗記を防止
+    const indexedChoices = q.choices.map(function(text, idx) {
+      return { text: text, isCorrect: idx === q.correctIndex };
+    });
+    const shuffled = shuffleArray(indexedChoices);
+    let newCorrectIdx = 0;
+    shuffled.forEach(function(item, idx) {
+      if (item.isCorrect) newCorrectIdx = idx;
+    });
+    return {
+      id: q.id,
+      teamId: q.teamId,
+      phase: q.phase,
+      timeLabel: q.timeLabel,
+      categoryTag: q.categoryTag,
+      situation: q.situation,
+      question: q.question,
+      choices: shuffled.map(function(i) { return i.text; }),
+      correctIndex: newCorrectIdx,
+      ver3Ref: q.ver3Ref,
+      explanation: q.explanation,
+      reviewTip: q.reviewTip
+    };
+  }
+
+  function startModeATeam(teamId) {
+    const team = getTeamById(teamId);
+    const rawQs = MODE_A_QUESTIONS.filter(function(q) { return q.teamId === teamId; });
+    modeAState = {
+      modeType: 'team',
+      teamId: teamId,
+      titleLabel: team.fullName,
+      questions: rawQs.map(prepareModeAQuestion),
+      currentIndex: 0,
+      answered: false,
+      records: []
+    };
+    showScreen('screen-modeA-play');
+    renderCurrentModeAQuestion();
+  }
+
+  function startModeACrossDrill() {
+    const picked = shuffleArray(MODE_A_QUESTIONS).slice(0, 10);
+    modeAState = {
+      modeType: 'cross',
+      teamId: 0,
+      titleLabel: '全班横断・奈良県固有ルール総点検（10問）',
+      questions: picked.map(prepareModeAQuestion),
+      currentIndex: 0,
+      answered: false,
+      records: []
+    };
+    showScreen('screen-modeA-play');
+    renderCurrentModeAQuestion();
+  }
+
+  function startModeARetryWeak(missedOriginals, labelPrefix) {
+    modeAState = {
+      modeType: 'retry',
+      teamId: modeAState.teamId || 0,
+      titleLabel: labelPrefix + '（弱点復習 ' + missedOriginals.length + '問）',
+      questions: missedOriginals.map(prepareModeAQuestion),
+      currentIndex: 0,
+      answered: false,
+      records: []
+    };
+    showScreen('screen-modeA-play');
+    renderCurrentModeAQuestion();
+  }
+
+  function renderCurrentModeAQuestion() {
+    const q = modeAState.questions[modeAState.currentIndex];
+    const total = modeAState.questions.length;
+    const team = getTeamById(q.teamId);
+
+    modeAState.answered = false;
+
+    const playSection = document.getElementById('screen-modeA-play');
+    playSection.style.setProperty('--active-team-color', team.color);
+    playSection.style.setProperty('--active-team-soft', team.soft);
+
+    const headerLabel = modeAState.modeType === 'team'
+      ? team.fullName
+      : modeAState.titleLabel + ' ｜ 対象：' + team.shortName;
+    document.getElementById('modeATeamTitle').textContent = headerLabel;
+    document.getElementById('modeAProgressText').textContent = '第 ' + (modeAState.currentIndex + 1) + ' / ' + total + ' 問';
+    document.getElementById('modeAProgressBar').style.width = Math.round(((modeAState.currentIndex + 1) / total) * 100) + '%';
+
+    document.querySelectorAll('#modeAPhaseStepper .phase-pill').forEach(function(pill) {
+      if (pill.getAttribute('data-phase') === q.phase) {
+        pill.classList.add('current');
+      } else {
+        pill.classList.remove('current');
+      }
+    });
+
+    document.getElementById('modeATimeChip').textContent = q.timeLabel + ' ｜ ' + q.phase;
+    document.getElementById('modeACatChip').textContent = 'テーマ：' + q.categoryTag;
+    document.getElementById('modeASituationText').textContent = q.situation;
+    document.getElementById('modeAQuestionText').textContent = q.question;
+
+    const choicesContainer = document.getElementById('modeAChoicesContainer');
+    choicesContainer.innerHTML = '';
+    const letters = ['A', 'B', 'C', 'D'];
+
+    q.choices.forEach(function(choiceText, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-btn';
+      btn.innerHTML =
+        '<span class="choice-letter">' + letters[idx] + '</span>' +
+        '<span>' + escapeHtml(choiceText) + '</span>';
+      btn.addEventListener('click', function() {
+        handleModeAAnswer(idx);
+      });
+      choicesContainer.appendChild(btn);
+    });
+
+    const fb = document.getElementById('modeAFeedbackPanel');
+    fb.className = 'feedback-panel';
+  }
+
+  function handleModeAAnswer(selectedIdx) {
+    if (modeAState.answered) return;
+    modeAState.answered = true;
+
+    const q = modeAState.questions[modeAState.currentIndex];
+    const isCorrect = selectedIdx === q.correctIndex;
+    const letters = ['A', 'B', 'C', 'D'];
+
+    const buttons = document.querySelectorAll('#modeAChoicesContainer .choice-btn');
+    buttons.forEach(function(btn, idx) {
+      btn.disabled = true;
+      if (idx === q.correctIndex) {
+        btn.classList.add('is-correct');
+      } else if (idx === selectedIdx && !isCorrect) {
+        btn.classList.add('is-wrong');
+      } else {
+        btn.classList.add('is-dimmed');
+      }
+    });
+
+    const origQ = MODE_A_QUESTIONS.find(function(item) { return item.id === q.id; }) || q;
+
+    modeAState.records.push({
+      originalQuestion: origQ,
+      phase: q.phase,
+      teamId: q.teamId,
+      categoryTag: q.categoryTag,
+      promptSummary: q.question,
+      userAnswerText: letters[selectedIdx] + '. ' + q.choices[selectedIdx],
+      correctAnswerText: letters[q.correctIndex] + '. ' + q.choices[q.correctIndex],
+      isCorrect: isCorrect,
+      ver3Ref: q.ver3Ref,
+      reviewTip: q.reviewTip
+    });
+
+    const fb = document.getElementById('modeAFeedbackPanel');
+    fb.className = 'feedback-panel visible ' + (isCorrect ? 'fb-ok' : 'fb-ng');
+
+    document.getElementById('modeAVerdictText').textContent = isCorrect
+      ? '〇 正解！的確な判断です'
+      : '✕ 不正解（正解は選択肢 ' + letters[q.correctIndex] + '）';
+    document.getElementById('modeARefText').textContent = '【Ver3根拠】' + q.ver3Ref;
+    document.getElementById('modeAExpText').textContent = q.explanation;
+    document.getElementById('modeATipText').textContent = '💡 実践ポイント：' + q.reviewTip;
+
+    const isLast = modeAState.currentIndex >= modeAState.questions.length - 1;
+    const nextBtn = document.getElementById('modeANextBtn');
+    nextBtn.textContent = isLast ? 'シミュレーション終了：スコアと弱点まとめを見る ▶' : '次の状況付与へ進む ▶';
+
+    setTimeout(function() {
+      fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 60);
+  }
+
+  function advanceModeA() {
+    if (modeAState.currentIndex < modeAState.questions.length - 1) {
+      modeAState.currentIndex++;
+      renderCurrentModeAQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      finishModeA();
+    }
+  }
+
+  function finishModeA() {
+    const total = modeAState.records.length;
+    const correctCount = modeAState.records.filter(function(r) { return r.isCorrect; }).length;
+    const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+    if (modeAState.modeType === 'team' && modeAState.teamId >= 1 && modeAState.teamId <= 7) {
+      const prev = userStats.modeABestByTeam[modeAState.teamId] || 0;
+      if (pct > prev) {
+        userStats.modeABestByTeam[modeAState.teamId] = pct;
+        saveStats(userStats);
+      }
+    }
+
+    let rank = 'C';
+    let rankLabel = 'Cランク｜アクションカード再確認推奨';
+    let summaryMsg = '奈良県固有の運用ルールやパス回し先に迷いが見られました。下の復習ポイントとVer3アクションカードを見直して再挑戦しましょう！';
+    if (pct === 100) {
+      rank = 'S';
+      rankLabel = 'Sランク｜完全習得（即戦力レベル）';
+      summaryMsg = '見事全問正解です！初動立ち上げから業務運営、体制移行まで奈良県Ver3のルールを完璧に把握しています。';
+    } else if (pct >= 80) {
+      rank = 'A';
+      rankLabel = 'Aランク｜本部運営習熟レベル';
+      summaryMsg = '高い正答率です！間違えた項目だけ下の復習ポイントで押さえれば、実働訓練でも自信を持って動けます。';
+    } else if (pct >= 60) {
+      rank = 'B';
+      rankLabel = 'Bランク｜基本習得（一部要復習）';
+      summaryMsg = '大枠の流れは掴めています。奈良県固有の数値・窓口・表記ルールを中心に弱点問題を復習しましょう。';
+    }
+
+    // フェーズ別集計
+    const phases = ['初動立ち上げ', '業務運営・調整', '体制移行・撤収'];
+    const breakdownHtml = phases.map(function(ph) {
+      const items = modeAState.records.filter(function(r) { return r.phase === ph; });
+      if (items.length === 0) return '';
+      const ok = items.filter(function(r) { return r.isCorrect; }).length;
+      return (
+        '<div class="bd-card">' +
+          '<div class="bd-title">' + escapeHtml(ph) + '</div>' +
+          '<div class="bd-val">' + ok + ' / ' + items.length + ' 問正解</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    renderResultScreen({
+      mode: 'A',
+      rank: rank,
+      rankLabel: rankLabel,
+      subTitle: 'モードA：' + modeAState.titleLabel,
+      scoreHtml: pct + ' <span>点 / 100点（' + correctCount + ' / ' + total + ' 問正解）</span>',
+      summaryComment: summaryMsg,
+      breakdownHtml: breakdownHtml,
+      records: modeAState.records
+    });
+  }
+
+  // =========================================================================
+  // 8. モードB（クロノロ仕分け・パス回しトレーニング）ロジック
+  // =========================================================================
+  const PER_MEMO_TARGET_SEC = 25.0;
+
+  let modeBState = {
+    courseCount: 10,
+    memos: [],
+    currentIndex: 0,
+    selectedTeamId: null,
+    selectedUrgency: null,
+    answered: false,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    totalDecisionMs: 0,
+    questionStartMs: 0,
+    currentElapsedMs: 0,
+    timerInterval: null,
+    records: []
+  };
+
+  function stopModeBTimer() {
+    if (modeBState.timerInterval) {
+      clearInterval(modeBState.timerInterval);
+      modeBState.timerInterval = null;
+    }
+  }
+
+  function buildModeBTeamButtons() {
+    const container = document.getElementById('modeBTeamButtons');
+    container.innerHTML = '';
+    const roleHints = {
+      1: '統括・活拠決定・所管外',
+      2: 'EMIS一元・病院概況・道路',
+      3: '部隊差配・調査・SCU要員',
+      4: '燃料・水・酸素・薬様式1',
+      5: '広域搬送・ヘリ・SCUフロー',
+      6: '診療所・避難所・デイ・在宅',
+      7: '入所福祉・DWAT・特殊栄養'
+    };
+
+    TEAMS.forEach(function(team) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'triage-team-btn';
+      btn.style.setProperty('--t-col', team.color);
+      btn.style.setProperty('--t-soft', team.soft);
+      btn.setAttribute('data-team-id', String(team.id));
+      btn.innerHTML =
+        escapeHtml(team.shortName) +
+        '<small>' + escapeHtml(roleHints[team.id] || '') + '</small>';
+      btn.addEventListener('click', function() {
+        if (modeBState.answered) return;
+        modeBState.selectedTeamId = team.id;
+        updateModeBSelectionUI();
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  function startModeB(count, customMemos) {
+    stopModeBTimer();
+    buildModeBTeamButtons();
+
+    const pool = customMemos ? customMemos.slice() : shuffleArray(CHRONO_POOL).slice(0, count);
+    modeBState = {
+      courseCount: pool.length,
+      memos: pool,
+      currentIndex: 0,
+      selectedTeamId: null,
+      selectedUrgency: null,
+      answered: false,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      totalDecisionMs: 0,
+      questionStartMs: 0,
+      currentElapsedMs: 0,
+      timerInterval: null,
+      records: []
+    };
+
+    showScreen('screen-modeB-play');
+    renderCurrentModeBMemo();
+  }
+
+  function updateModeBSelectionUI() {
+    document.querySelectorAll('#modeBTeamButtons .triage-team-btn').forEach(function(btn) {
+      const tid = Number(btn.getAttribute('data-team-id'));
+      btn.classList.toggle('selected', tid === modeBState.selectedTeamId);
+    });
+    document.querySelectorAll('#modeBUrgButtons .triage-urg-btn').forEach(function(btn) {
+      const u = btn.getAttribute('data-urg');
+      btn.classList.toggle('selected', u === modeBState.selectedUrgency);
+    });
+
+    const submitBtn = document.getElementById('modeBSubmitBtn');
+    const ready = modeBState.selectedTeamId !== null && modeBState.selectedUrgency !== null;
+    submitBtn.disabled = !ready || modeBState.answered;
+    submitBtn.textContent = ready
+      ? '「' + getTeamById(modeBState.selectedTeamId).shortName + ' × 緊急度：' + modeBState.selectedUrgency + '」で仕分け確定！'
+      : '担当班と緊急度を選んで「仕分け確定！」';
+  }
+
+  function renderCurrentModeBMemo() {
+    stopModeBTimer();
+    const memo = modeBState.memos[modeBState.currentIndex];
+    modeBState.selectedTeamId = null;
+    modeBState.selectedUrgency = null;
+    modeBState.answered = false;
+    modeBState.currentElapsedMs = 0;
+
+    document.getElementById('modeBProgressText').textContent = (modeBState.currentIndex + 1) + ' / ' + modeBState.courseCount;
+    document.getElementById('modeBScoreText').textContent = String(modeBState.score);
+
+    const comboPill = document.getElementById('modeBComboPill');
+    if (modeBState.combo >= 2) {
+      comboPill.style.display = 'inline-block';
+      comboPill.textContent = modeBState.combo + ' COMBO!';
+    } else {
+      comboPill.style.display = 'none';
+    }
+
+    document.getElementById('modeBMemoTime').textContent = memo.recvTime;
+    document.getElementById('modeBMemoSender').textContent = memo.sender;
+    document.getElementById('modeBMemoBody').textContent = memo.memo;
+
+    document.querySelectorAll('#modeBTeamButtons .triage-team-btn').forEach(function(btn) {
+      btn.disabled = false;
+      btn.classList.remove('selected', 'ans-correct', 'ans-wrong');
+    });
+    document.querySelectorAll('#modeBUrgButtons .triage-urg-btn').forEach(function(btn) {
+      btn.disabled = false;
+      btn.classList.remove('selected', 'ans-correct', 'ans-wrong');
+    });
+
+    updateModeBSelectionUI();
+
+    const fb = document.getElementById('modeBFeedbackPanel');
+    fb.className = 'feedback-panel';
+
+    // タイマー開始
+    const bar = document.getElementById('modeBTimerBar');
+    bar.style.width = '100%';
+    bar.className = 'timer-bar-fill';
+
+    modeBState.questionStartMs = performance.now();
+    modeBState.timerInterval = setInterval(function() {
+      if (modeBState.answered) return;
+      const now = performance.now();
+      modeBState.currentElapsedMs = now - modeBState.questionStartMs;
+      const totalSec = (modeBState.totalDecisionMs + modeBState.currentElapsedMs) / 1000;
+      document.getElementById('modeBTimeText').textContent = totalSec.toFixed(1);
+
+      const qSec = modeBState.currentElapsedMs / 1000;
+      const remainRatio = Math.max(0, 1 - (qSec / PER_MEMO_TARGET_SEC));
+      bar.style.width = Math.round(remainRatio * 100) + '%';
+      if (remainRatio <= 0.25) {
+        bar.className = 'timer-bar-fill danger';
+      } else if (remainRatio <= 0.55) {
+        bar.className = 'timer-bar-fill warn';
+      } else {
+        bar.className = 'timer-bar-fill';
+      }
+    }, 100);
+  }
+
+  function submitModeBTriage() {
+    if (modeBState.answered || modeBState.selectedTeamId === null || modeBState.selectedUrgency === null) return;
+    modeBState.answered = true;
+    const decisionMs = performance.now() - modeBState.questionStartMs;
+    stopModeBTimer();
+
+    modeBState.totalDecisionMs += decisionMs;
+    document.getElementById('modeBTimeText').textContent = (modeBState.totalDecisionMs / 1000).toFixed(1);
+
+    const memo = modeBState.memos[modeBState.currentIndex];
+    const teamOk = modeBState.selectedTeamId === memo.correctTeamId;
+    const urgOk = modeBState.selectedUrgency === memo.correctUrgency;
+    const bothOk = teamOk && urgOk;
+
+    let gained = 0;
+    if (teamOk) gained += 70;
+    if (urgOk) gained += 30;
+
+    let speedBonus = 0;
+    let comboBonus = 0;
+    if (bothOk) {
+      const qSec = decisionMs / 1000;
+      if (qSec < PER_MEMO_TARGET_SEC) {
+        speedBonus = Math.round(((PER_MEMO_TARGET_SEC - qSec) / PER_MEMO_TARGET_SEC) * 30);
+      }
+      modeBState.combo++;
+      if (modeBState.combo > modeBState.maxCombo) modeBState.maxCombo = modeBState.combo;
+      if (modeBState.combo >= 2) {
+        comboBonus = Math.min(modeBState.combo * 10, 50);
+      }
+      gained += speedBonus + comboBonus;
+    } else {
+      modeBState.combo = 0;
+    }
+
+    modeBState.score += gained;
+    document.getElementById('modeBScoreText').textContent = String(modeBState.score);
+
+    const comboPill = document.getElementById('modeBComboPill');
+    if (modeBState.combo >= 2) {
+      comboPill.style.display = 'inline-block';
+      comboPill.textContent = modeBState.combo + ' COMBO!';
+    } else {
+      comboPill.style.display = 'none';
+    }
+
+    // ボタンの正誤ハイライト
+    document.querySelectorAll('#modeBTeamButtons .triage-team-btn').forEach(function(btn) {
+      btn.disabled = true;
+      const tid = Number(btn.getAttribute('data-team-id'));
+      if (tid === memo.correctTeamId) {
+        btn.classList.add('ans-correct');
+      } else if (tid === modeBState.selectedTeamId && !teamOk) {
+        btn.classList.add('ans-wrong');
+      }
+    });
+    document.querySelectorAll('#modeBUrgButtons .triage-urg-btn').forEach(function(btn) {
+      btn.disabled = true;
+      const u = btn.getAttribute('data-urg');
+      if (u === memo.correctUrgency) {
+        btn.classList.add('ans-correct');
+      } else if (u === modeBState.selectedUrgency && !urgOk) {
+        btn.classList.add('ans-wrong');
+      }
+    });
+    document.getElementById('modeBSubmitBtn').disabled = true;
+
+    const userTeam = getTeamById(modeBState.selectedTeamId);
+    const correctTeam = getTeamById(memo.correctTeamId);
+
+    modeBState.records.push({
+      originalMemo: memo,
+      teamId: memo.correctTeamId,
+      categoryTag: memo.categoryTag,
+      promptSummary: memo.memo,
+      userAnswerText: userTeam.shortName + ' ／ 緊急度：' + modeBState.selectedUrgency + '（判断 ' + (decisionMs / 1000).toFixed(1) + '秒）',
+      correctAnswerText: correctTeam.shortName + ' ／ 緊急度：' + memo.correctUrgency,
+      teamOk: teamOk,
+      urgOk: urgOk,
+      isCorrect: bothOk,
+      ver3Ref: memo.ver3Ref,
+      reviewTip: memo.reviewTip
+    });
+
+    const fb = document.getElementById('modeBFeedbackPanel');
+    let fbClass = 'fb-ng';
+    let verdictStr = '✕ 不正解（正解：' + correctTeam.shortName + ' ／ 緊急度：' + memo.correctUrgency + '）';
+    if (bothOk) {
+      fbClass = 'fb-ok';
+      verdictStr = '◎ 完全正解！（' + correctTeam.shortName + ' ／ 緊急度：' + memo.correctUrgency + '）';
+    } else if (teamOk || urgOk) {
+      fbClass = 'fb-partial';
+      verdictStr = '△ 一部正解（' + (teamOk ? '担当班〇・緊急度✕' : '担当班✕・緊急度〇') + ' ➡ 正解：' + correctTeam.shortName + ' ／ 緊急度：' + memo.correctUrgency + '）';
+    }
+
+    fb.className = 'feedback-panel visible ' + fbClass;
+    document.getElementById('modeBVerdictText').textContent = verdictStr;
+
+    let bonusDetail = '+' + gained + ' pt';
+    if (bothOk && (speedBonus > 0 || comboBonus > 0)) {
+      bonusDetail += '（基本100 + 速度' + speedBonus + (comboBonus > 0 ? ' + コンボ' + comboBonus : '') + '）';
+    }
+    document.getElementById('modeBPointGainText').textContent = bonusDetail + ' ｜ 判断時間 ' + (decisionMs / 1000).toFixed(1) + '秒';
+    document.getElementById('modeBRefText').textContent = '【Ver3根拠】' + memo.ver3Ref;
+    document.getElementById('modeBExpText').textContent = memo.explanation;
+    document.getElementById('modeBTipText').textContent = '💡 パス回し鉄則：' + memo.reviewTip;
+
+    const isLast = modeBState.currentIndex >= modeBState.courseCount - 1;
+    document.getElementById('modeBNextBtn').textContent = isLast
+      ? 'タイムアタック終了：スコアと弱点まとめを見る ▶'
+      : '次の受信メモへ進む ▶';
+
+    setTimeout(function() {
+      fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 60);
+  }
+
+  function advanceModeB() {
+    if (modeBState.currentIndex < modeBState.courseCount - 1) {
+      modeBState.currentIndex++;
+      renderCurrentModeBMemo();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      finishModeB();
+    }
+  }
+
+  function finishModeB() {
+    stopModeBTimer();
+    const total = modeBState.records.length;
+    const bothOkCount = modeBState.records.filter(function(r) { return r.isCorrect; }).length;
+    const teamOkCount = modeBState.records.filter(function(r) { return r.teamOk; }).length;
+    const urgOkCount = modeBState.records.filter(function(r) { return r.urgOk; }).length;
+    const avgSec = total > 0 ? (modeBState.totalDecisionMs / 1000 / total).toFixed(1) : '0.0';
+    const perfectPct = total > 0 ? Math.round((bothOkCount / total) * 100) : 0;
+
+    let rank = 'C';
+    let rankLabel = 'Cランク｜パス回しマトリクス再確認';
+    let summaryMsg = '班間の役割分担や緊急度判定で迷った案件がありました。下の復習リストで「どの班が何を持つか」を整理しましょう！';
+    if (perfectPct >= 90 && Number(avgSec) <= 18) {
+      rank = 'S';
+      rankLabel = 'Sランク｜超高速・正確クロノロ司令塔';
+      summaryMsg = '圧倒的なスピードと正確性です！調整本部の情報整理・パス回し役として即座に機能できるレベルです。';
+    } else if (perfectPct >= 80) {
+      rank = 'A';
+      rankLabel = 'Aランク｜調整本部パス回し習熟';
+      summaryMsg = '高い精度で担当班と緊急度を仕分けられています。取りこぼした案件の根拠だけ確認しておきましょう。';
+    } else if (perfectPct >= 60 || Math.round((teamOkCount / total) * 100) >= 75) {
+      rank = 'B';
+      rankLabel = 'Bランク｜基本仕分け習得';
+      summaryMsg = '主担当班の感覚は掴めてきています。デイ施設（⑥班）やEMIS一元化（②班）など奈良県特有の線引きを復習しましょう。';
+    }
+
+    if (modeBState.score > (userStats.modeBBestScore || 0)) {
+      userStats.modeBBestScore = modeBState.score;
+      userStats.modeBBestRank = rank;
+      saveStats(userStats);
+    }
+
+    const breakdownHtml =
+      '<div class="bd-card"><div class="bd-title">担当班パス回し正解率</div><div class="bd-val">' + Math.round((teamOkCount / total) * 100) + '%（' + teamOkCount + '/' + total + '）</div></div>' +
+      '<div class="bd-card"><div class="bd-title">緊急度判定 正解率</div><div class="bd-val">' + Math.round((urgOkCount / total) * 100) + '%（' + urgOkCount + '/' + total + '）</div></div>' +
+      '<div class="bd-card"><div class="bd-title">完全一致（班＋緊急度）</div><div class="bd-val">' + bothOkCount + ' / ' + total + ' 件</div></div>' +
+      '<div class="bd-card"><div class="bd-title">平均判断スピード / 最大コンボ</div><div class="bd-val">' + avgSec + '秒 / ' + modeBState.maxCombo + '連鎖</div></div>';
+
+    renderResultScreen({
+      mode: 'B',
+      rank: rank,
+      rankLabel: rankLabel,
+      subTitle: 'モードB：クロノロ仕分け・パス回しトレーニング（全' + total + '件）',
+      scoreHtml: modeBState.score + ' <span>pt（完全正解 ' + perfectPct + '%）</span>',
+      summaryComment: summaryMsg,
+      breakdownHtml: breakdownHtml,
+      records: modeBState.records
+    });
+  }
+
+  // =========================================================================
+  // 9. 結果＆弱点（復習ポイント）画面レンダリング（モードA・B共通）
+  // =========================================================================
+  function renderResultScreen(data) {
+    showScreen('screen-result');
+
+    const rankBadge = document.getElementById('resRankBadge');
+    rankBadge.className = 'rank-badge rank-' + data.rank;
+    rankBadge.textContent = data.rankLabel;
+
+    document.getElementById('resSubTitle').textContent = data.subTitle;
+    document.getElementById('resScoreBig').innerHTML = data.scoreHtml;
+    document.getElementById('resSummaryComment').textContent = data.summaryComment;
+    document.getElementById('resBreakdownGrid').innerHTML = data.breakdownHtml;
+
+    const missed = data.records.filter(function(r) { return !r.isCorrect; });
+
+    // アクションボタン構築
+    const actionWrap = document.getElementById('resActionButtons');
+    actionWrap.innerHTML = '';
+
+    if (missed.length > 0) {
+      const retryWeakBtn = document.createElement('button');
+      retryWeakBtn.type = 'button';
+      retryWeakBtn.className = 'primary-btn btn-red';
+      retryWeakBtn.style.width = 'auto';
+      retryWeakBtn.textContent = '間違えた問題だけ再挑戦（' + missed.length + '問）▶';
+      retryWeakBtn.addEventListener('click', function() {
+        if (data.mode === 'A') {
+          const origList = missed.map(function(m) { return m.originalQuestion; });
+          startModeARetryWeak(origList, '弱点克服モード');
+        } else {
+          const memoList = missed.map(function(m) { return m.originalMemo; });
+          startModeB(memoList.length, memoList);
+        }
+      });
+      actionWrap.appendChild(retryWeakBtn);
+    }
+
+    const replayBtn = document.createElement('button');
+    replayBtn.type = 'button';
+    replayBtn.className = 'secondary-btn';
+    replayBtn.textContent = data.mode === 'A' ? '別の担当班を選ぶ（モードA一覧）' : 'もう一度タイムアタックに挑戦';
+    replayBtn.addEventListener('click', function() {
+      if (data.mode === 'A') {
+        renderTeamSelectionCards();
+        showScreen('screen-modeA-select');
+      } else {
+        showScreen('screen-modeB-intro');
+      }
+    });
+    actionWrap.appendChild(replayBtn);
+
+    const homeBtn = document.createElement('button');
+    homeBtn.type = 'button';
+    homeBtn.className = 'secondary-btn';
+    homeBtn.textContent = 'トップ画面へ戻る';
+    homeBtn.addEventListener('click', function() {
+      showScreen('screen-home');
+    });
+    actionWrap.appendChild(homeBtn);
+
+    // 弱点・復習セクション
+    const weakTitle = document.getElementById('resWeakTitle');
+    const tagCloud = document.getElementById('resWeakTagCloud');
+    const weakList = document.getElementById('resWeakList');
+    tagCloud.innerHTML = '';
+    weakList.innerHTML = '';
+
+    if (missed.length === 0) {
+      weakTitle.textContent = '弱点なし（全問正解！）｜訓練直前・重要ポイント総確認';
+      tagCloud.innerHTML = '<span class="tc-status cleared" style="font-size:13px; padding:5px 12px;">全項目クリア！ミスのあった分野はありません</span>';
+      data.records.forEach(function(rec, idx) {
+        const div = document.createElement('div');
+        div.className = 'review-item rev-ok';
+        div.innerHTML =
+          '<div class="rev-head">' +
+            '<span style="color:var(--ok);">〇 第' + (idx + 1) + '問 クリア｜' + escapeHtml(rec.categoryTag) + '</span>' +
+            '<span style="color:var(--text-muted);">' + escapeHtml(rec.ver3Ref) + '</span>' +
+          '</div>' +
+          '<div class="rev-tip">💡 ' + escapeHtml(rec.reviewTip) + '</div>';
+        weakList.appendChild(div);
+      });
+    } else {
+      weakTitle.textContent = '要復習ポイント（間違えた ' + missed.length + ' 件の弱点テーマとVer3根拠）';
+      const seenTags = [];
+      missed.forEach(function(m) {
+        if (seenTags.indexOf(m.categoryTag) === -1) seenTags.push(m.categoryTag);
+      });
+      seenTags.forEach(function(tag) {
+        const span = document.createElement('span');
+        span.className = 'weak-chip';
+        span.textContent = '要復習：' + tag;
+        tagCloud.appendChild(span);
+      });
+
+      missed.forEach(function(rec) {
+        const team = getTeamById(rec.teamId);
+        const div = document.createElement('div');
+        div.className = 'review-item';
+        div.innerHTML =
+          '<div class="rev-head">' +
+            '<span style="color:var(--ng);">✕ 要復習：' + escapeHtml(rec.categoryTag) + '（' + escapeHtml(team.shortName) + '）</span>' +
+            '<span style="color:#1e40af;">' + escapeHtml(rec.ver3Ref) + '</span>' +
+          '</div>' +
+          '<div class="rev-q">' + escapeHtml(rec.promptSummary) + '</div>' +
+          '<div class="rev-ans">' +
+            'あなたの回答：' + escapeHtml(rec.userAnswerText) + '<br>' +
+            '<strong style="color:var(--ok);">正しい対応：' + escapeHtml(rec.correctAnswerText) + '</strong>' +
+          '</div>' +
+          '<div class="rev-tip">📌 復習ポイント：' + escapeHtml(rec.reviewTip) + '</div>';
+        weakList.appendChild(div);
+      });
+    }
+
+    // 全設問履歴一覧
+    const historyContainer = document.getElementById('resAllHistoryList');
+    historyContainer.innerHTML = '';
+    data.records.forEach(function(rec, i) {
+      const div = document.createElement('div');
+      div.className = 'review-item ' + (rec.isCorrect ? 'rev-ok' : '');
+      div.innerHTML =
+        '<div class="rev-head">' +
+          '<span style="color:' + (rec.isCorrect ? 'var(--ok)' : 'var(--ng)') + ';">' +
+            (rec.isCorrect ? '〇 正解' : '✕ 要復習') + '｜問' + (i + 1) + '：' + escapeHtml(rec.categoryTag) +
+          '</span>' +
+          '<span style="color:var(--text-muted);">' + escapeHtml(rec.ver3Ref) + '</span>' +
+        '</div>' +
+        '<div class="rev-q">' + escapeHtml(rec.promptSummary) + '</div>' +
+        '<div class="rev-ans">正解：<strong>' + escapeHtml(rec.correctAnswerText) + '</strong></div>';
+      historyContainer.appendChild(div);
+    });
+  }
+
+  // =========================================================================
+  // 10. イベントリスナー登録
+  // =========================================================================
+  document.getElementById('goModeABtn').addEventListener('click', function() {
+    renderTeamSelectionCards();
+    showScreen('screen-modeA-select');
+  });
+
+  document.getElementById('goModeBBtn').addEventListener('click', function() {
+    stopModeBTimer();
+    showScreen('screen-modeB-intro');
+  });
+
+  document.getElementById('backHomeFromSelectBtn').addEventListener('click', function() {
+    showScreen('screen-home');
+  });
+
+  document.getElementById('backHomeFromModeBBtn').addEventListener('click', function() {
+    stopModeBTimer();
+    showScreen('screen-home');
+  });
+
+  document.getElementById('topNavHomeBtn').addEventListener('click', function() {
+    stopModeBTimer();
+    showScreen('screen-home');
+  });
+
+  document.getElementById('brandHomeLink').addEventListener('click', function() {
+    stopModeBTimer();
+    showScreen('screen-home');
+  });
+  document.getElementById('brandHomeLink').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      stopModeBTimer();
+      showScreen('screen-home');
+    }
+  });
+
+  document.getElementById('quitModeABtn').addEventListener('click', function() {
+    renderTeamSelectionCards();
+    showScreen('screen-modeA-select');
+  });
+
+  document.getElementById('modeANextBtn').addEventListener('click', function() {
+    advanceModeA();
+  });
+
+  document.getElementById('startCrossDrillBtn').addEventListener('click', function() {
+    startModeACrossDrill();
+  });
+
+  // Mode B buttons
+  document.getElementById('startModeB10Btn').addEventListener('click', function() {
+    startModeB(10);
+  });
+  document.getElementById('startModeB20Btn').addEventListener('click', function() {
+    startModeB(20);
+  });
+  document.getElementById('quitModeBBtn').addEventListener('click', function() {
+    stopModeBTimer();
+    showScreen('screen-modeB-intro');
+  });
+
+  document.querySelectorAll('#modeBUrgButtons .triage-urg-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      if (modeBState.answered) return;
+      modeBState.selectedUrgency = btn.getAttribute('data-urg');
+      updateModeBSelectionUI();
+    });
+  });
+
+  document.getElementById('modeBSubmitBtn').addEventListener('click', function() {
+    submitModeBTriage();
+  });
+  document.getElementById('modeBNextBtn').addEventListener('click', function() {
+    advanceModeB();
+  });
+
+  // Rules Modal
+  const rulesModal = document.getElementById('rulesModal');
+  function openRulesModal() { rulesModal.classList.add('open'); }
+  function closeRulesModal() { rulesModal.classList.remove('open'); }
+
+  document.getElementById('openRulesModalBtn').addEventListener('click', openRulesModal);
+  document.getElementById('openRulesBannerBtn').addEventListener('click', openRulesModal);
+  document.getElementById('closeRulesModalBtn').addEventListener('click', closeRulesModal);
+  rulesModal.addEventListener('click', function(e) {
+    if (e.target === rulesModal) closeRulesModal();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && rulesModal.classList.contains('open')) {
+      closeRulesModal();
+    }
+  });
+
+  // Reset Progress
+  document.getElementById('resetProgressBtn').addEventListener('click', function() {
+    userStats = { modeABestByTeam: {}, modeBBestScore: 0, modeBBestRank: '-' };
+    saveStats(userStats);
+    updateHomeStatsUI();
+    const btn = document.getElementById('resetProgressBtn');
+    const origText = btn.textContent;
+    btn.textContent = '✓ リセット完了';
+    setTimeout(function() { btn.textContent = origText; }, 1400);
+  });
+
+  // 初期描画
+  updateHomeStatsUI();
+})();
+</script>
+</body>
+</html>
